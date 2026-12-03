@@ -53,7 +53,7 @@ export function WriteReviewPage() {
       <PageContent title="Conta suspensa">
         <Notice error>
           {profile.suspension_reason ||
-            'Entre em contato com a equipe do Guia Local.'}
+            'Entre em contato com a equipe do Uixi.'}
         </Notice>
       </PageContent>
     )

@@ -19,6 +19,7 @@ import {
 import { publicBusiness } from '@/lib/public-data'
 import { useQueryResource } from '@/lib/queries'
 import { applySeo } from '@/lib/seo'
+import { SITE_NAME } from '@/lib/brand'
 import { supabase } from '@/lib/supabase'
 import { logVisit, logWhatsAppClick } from '@/lib/analytics'
 import { WEEKDAYS, businessTelHref, businessWhatsappHref } from '@/lib/utils'
@@ -53,7 +54,6 @@ export function BusinessProfilePage() {
   const { user, loading: authLoading } = useAuth()
   const navigate = useNavigate()
   const [city, setCity] = useState('Uberaba')
-  const [siteName,setSiteName]=useState('Guia Local')
   const [lightbox, setLightbox] = useState('')
   const [reviewSort, setReviewSort] = useState('recent')
   const [reviewRating, setReviewRating] = useState('')
@@ -155,18 +155,17 @@ export function BusinessProfilePage() {
   useEffect(() => {
     void supabase
       .from('site_settings')
-      .select('city_name,site_name')
+      .select('city_name')
       .eq('id', 1)
       .maybeSingle()
       .then(({ data }) => {
         if (data?.city_name) setCity(data.city_name)
-        if(data?.site_name)setSiteName(data.site_name)
       })
   }, [])
   useEffect(() => {
     if (!business) return
     const previous = document.title
-    const title = `${business.name} em ${city} | ${siteName}`
+    const title = `${business.name} em ${city} | ${SITE_NAME}`
     const description =
       business.description ||
       business.tagline ||
@@ -180,7 +179,7 @@ export function BusinessProfilePage() {
     return () => {
       document.title = previous
     }
-  }, [business, city, siteName])
+  }, [business, city])
   useEffect(() => {
     if (!business || authLoading || visited.current === business.id) return
     visited.current = business.id

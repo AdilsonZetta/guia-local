@@ -441,6 +441,53 @@ input[type='radio'] {
   fill: white;
   stroke: white;
 }
+.brand-mark {
+  display: block;
+  width: auto;
+  height: 40px;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+}
+.public-header img.brand-mark {
+  width: auto;
+  height: 40px;
+  max-width: none;
+}
+.brand-mark-sidebar {
+  height: 44px;
+}
+.brand-mark-login {
+  height: 36px;
+  margin-bottom: 16px;
+}
+.brand-mark-login-card {
+  height: 40px;
+  margin: 0 auto 12px;
+}
+.brand-mark-bio {
+  height: 44px;
+}
+.brand-mark-promo {
+  height: 36px;
+}
+.brand-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px 4px;
+  border-radius: 14px;
+  background: #fffdf8;
+}
+@media (min-width: 640px) {
+  .public-header img.brand-mark {
+    height: 52px;
+  }
+  .brand-mark-login {
+    height: 56px;
+    margin-bottom: 32px;
+  }
+}
 .business-card .status-chip {
   font-size: 12px;
   padding-inline: 10px;

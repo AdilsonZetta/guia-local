@@ -11,6 +11,9 @@ import { Button } from '@/components/ui/Button'
 import { Field, Textarea, Input } from '@/components/ui/Input'
 import { useAction, publicUrl } from '@/lib/management'
 import { BusinessGate, ResourceState, Feedback } from '@/components/Management'
+import { BrandMark } from '@/components/BrandMark'
+import { SITE_NAME } from '@/lib/brand'
+import logoUrl from '@/assets/uixi-logo.svg'
 
 export function BusinessPromoPage() {
   return (
@@ -40,7 +43,7 @@ function Promo() {
   const url = publicUrl(`/empresa/${b!.slug}`)
   const reviewUrl = publicUrl(`/empresa/${b!.slug}/avaliar`)
   const [message, setMessage] = useState(
-    `Olá! Conheça ${b!.name} no Guia Local: ${url}\nJá conhece nosso trabalho? Deixe sua avaliação: ${reviewUrl}`,
+    `Olá! Conheça ${b!.name} no ${SITE_NAME}: ${url}\nJá conhece nosso trabalho? Deixe sua avaliação: ${reviewUrl}`,
   )
   const qr = useRef<HTMLDivElement>(null)
   const action = useAction()
@@ -58,9 +61,21 @@ function Promo() {
     ctx.arc(1200, 0, 240, 0, Math.PI * 2)
     ctx.fillStyle = token('--color-green-soft')
     ctx.fill()
-    ctx.fillStyle = token('--color-green')
-    ctx.font = 'bold 38px sans-serif'
-    ctx.fillText('● Guia Local', 60, 70)
+    const markHeight = 64
+    const markWidth = Math.round(markHeight * (283 / 169))
+    try {
+      const mark = new Image()
+      mark.src = logoUrl
+      await new Promise<void>((resolve, reject) => {
+        mark.onload = () => resolve()
+        mark.onerror = () => reject(new Error('Não foi possível carregar a marca.'))
+      })
+      ctx.drawImage(mark, 60, 18, markWidth, markHeight)
+    } catch {
+      ctx.fillStyle = token('--color-ink')
+      ctx.font = 'bold 38px sans-serif'
+      ctx.fillText(SITE_NAME, 60, 70)
+    }
     if (b!.logo_url) {
       const img = new Image()
       img.crossOrigin = 'anonymous'
@@ -74,7 +89,7 @@ function Promo() {
             ),
           )
       })
-      ctx.drawImage(img, 60, 65, 140, 140)
+      ctx.drawImage(img, 60, 108, 140, 140)
     }
     ctx.fillStyle = token('--color-ink')
     ctx.font = 'bold 46px sans-serif'
@@ -82,7 +97,7 @@ function Promo() {
     ctx.font = '30px sans-serif'
     ctx.fillText(
       refs.data?.categories.find((c) => c.id === b!.category_id)?.name ??
-        'Empresa no Guia Local',
+        `Empresa no ${SITE_NAME}`,
       60,
       350,
       1080,
@@ -120,7 +135,7 @@ function Promo() {
           <h2 className="text-lg font-bold">Seu link público</h2>
           <p className="text-sm text-muted">
             Compartilhe este link para que as pessoas conheçam seu perfil no
-            Guia Local.
+            {SITE_NAME}.
           </p>
           <Input aria-label="Link do perfil público" readOnly value={url} />
           <div className="flex flex-wrap gap-2">
@@ -149,7 +164,7 @@ function Promo() {
               WhatsApp ou materiais impressos.
             </p>
             <div className="bio-page mx-auto rounded-xl bg-brand-soft p-8 min-h-64">
-              <strong className="text-xl">📍 Guia Local</strong>
+              <BrandMark className="brand-mark-promo" />
               <div className="flex items-center gap-5 my-7">
                 {b!.logo_url && (
                   <img

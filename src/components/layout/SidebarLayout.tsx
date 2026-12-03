@@ -18,6 +18,7 @@ import { tileTone } from '@/components/business/BusinessIdentity'
 import { GlobalAdminSearch, NotificationBell } from './ManagementTools'
 import { MeshBackground } from './MeshBackground'
 import { RouteFallback } from '@/components/ui/Skeleton'
+import { BrandMark } from '@/components/BrandMark'
 export type SidebarItem = {
   to: string
   label: string
@@ -92,12 +93,11 @@ export function SidebarLayout({
     <div className="mesh-shell management-shell min-h-svh">
       <MeshBackground />
       <aside className="management-sidebar hidden md:flex md:flex-col">
-        <Link to={homeTo} className="flex items-center gap-3 px-6 py-5">
-          <MapPin className="brand-pin h-10 w-10 fill-ink text-ink" />
-          <span>
-            <strong className="block text-xl font-extrabold">Guia Local</strong>
-            <small className="text-muted">{title}</small>
-          </span>
+        <Link to={homeTo} className="flex items-center gap-3 px-5 py-4">
+          <BrandMark className="brand-mark-sidebar" />
+          <small className="min-w-0 text-sm leading-tight text-muted">
+            {title}
+          </small>
         </Link>
         <div className="mx-3 my-3 flex items-center gap-3 rounded-lg border border-line p-2">
           <span

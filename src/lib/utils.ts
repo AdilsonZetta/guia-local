@@ -67,8 +67,8 @@ export function isBrazilMobile(digits: string) {
 export function whatsappGreeting(businessName: string) {
   const name = businessName.trim()
   return name
-    ? `Olá! Vi ${name} no Guia Local e gostaria de mais informações.`
-    : 'Olá! Vi vocês no Guia Local e gostaria de mais informações.'
+    ? `Olá! Vi ${name} no Uixi e gostaria de mais informações.`
+    : 'Olá! Vi vocês no Uixi e gostaria de mais informações.'
 }
 
 export function whatsappLink(
