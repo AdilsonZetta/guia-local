@@ -1,6 +1,7 @@
 import {
   ChevronDown,
   Heart,
+  Home,
   MapPin,
   Menu,
   Plus,
@@ -11,6 +12,8 @@ import {
 } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { InstallPrompt } from '@/components/pwa/InstallPrompt'
+import { useOnScreenKeyboard } from '@/hooks/useOnScreenKeyboard'
 import { useAuth } from '@/context/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import { NotificationBell } from './ManagementTools'
@@ -24,6 +27,25 @@ const links = [
   { to: '/morador/favoritos', label: 'Favoritos', icon: Heart },
   { to: '/morador/avaliacoes', label: 'Minhas avaliações', icon: Star },
 ]
+const mobileTabs = [
+  { label: 'Início', icon: Home, to: '/', requiresAuth: false },
+  { label: 'Buscar', icon: Search, to: '/busca', requiresAuth: false },
+  { label: 'Favoritos', icon: Heart, to: '/morador/favoritos', requiresAuth: true },
+  { label: 'Avaliações', icon: Star, to: '/morador/avaliacoes', requiresAuth: true },
+  { label: 'Conta', icon: UserRound, to: '/morador/conta', requiresAuth: true },
+]
+
+function tabHref(to: string, requiresAuth: boolean | undefined, loggedIn: boolean) {
+  if (!requiresAuth || loggedIn) return to
+  return `/entrar?next=${encodeURIComponent(to)}`
+}
+
+function tabActive(pathname: string, search: string, to: string) {
+  if (to === '/') return pathname === '/'
+  if (pathname === to || pathname.startsWith(`${to}/`)) return true
+  if (pathname !== '/entrar') return false
+  return new URLSearchParams(search).get('next') === to
+}
 export function PublicLayout() {
   const { user, profile, isAdmin, isBusiness, signOut } = useAuth()
   const [open, setOpen] = useState(false)
@@ -34,6 +56,7 @@ export function PublicLayout() {
     state_code: 'MG',
   })
   const location = useLocation()
+  const keyboard = useOnScreenKeyboard()
   const [year] = useState(() => new Date().getFullYear())
   useEffect(() => {
     setOpen(false)
@@ -71,7 +94,7 @@ export function PublicLayout() {
     .map((n: string) => n[0])
     .join('')
   return (
-    <div className="mesh-shell public-shell flex min-h-svh flex-col">
+    <div className={`mesh-shell public-shell flex min-h-svh flex-col${keyboard ? ' keyboard-open' : ''}`}>
       <MeshBackground />
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
@@ -185,26 +208,27 @@ export function PublicLayout() {
         {identity.site_description && <span>{identity.site_description}</span>}
         <Link to="/indicar">Ajude a conectar sua cidade · Indicar empresa</Link>
       </footer>
-      <nav className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-white text-[11px] font-bold md:hidden">
-        {[
-          ...links,
-          {
-            to: user ? '/morador/conta' : '/entrar',
-            label: 'Conta',
-            icon: UserRound,
-          },
-        ].map((l) => (
-          <NavLink
-            key={l.to}
-            to={l.to}
-            className={({ isActive }) =>
-              `flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 ${isActive ? 'text-brand' : 'text-muted'}`
-            }
-          >
-            <l.icon aria-hidden="true" size={20} />
-            {l.label === 'Minhas avaliações' ? 'Avaliações' : l.label}
-          </NavLink>
-        ))}
+      <InstallPrompt />
+      <nav
+        className="mobile-bottom-nav grid md:hidden"
+        aria-label="Navegação principal"
+        aria-hidden={keyboard || undefined}
+        {...(keyboard ? { inert: true } : {})}
+      >
+        {mobileTabs.map((tab) => {
+          const active = tabActive(location.pathname, location.search, tab.to)
+          return (
+            <Link
+              key={tab.to}
+              to={tabHref(tab.to, tab.requiresAuth, Boolean(user))}
+              className="mobile-tab"
+              aria-current={active ? 'page' : undefined}
+            >
+              <tab.icon aria-hidden="true" size={22} />
+              <span>{tab.label}</span>
+            </Link>
+          )
+        })}
       </nav>
     </div>
   )

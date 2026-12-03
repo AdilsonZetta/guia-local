@@ -45,6 +45,9 @@ export function HomePage() {
     staleTime: 2 * 60_000,
   })
   const city = settings.data || 'Uberaba'
+  const homeCategories = (catalog.data?.categories ?? []).filter(
+    (category) => category.show_on_home,
+  )
   const snapshot = home.data
   const highlighted = snapshot?.highlighted ?? []
   const featuredCards = highlighted.filter((business) => business.cover_url).slice(0, 2)
@@ -76,6 +79,22 @@ export function HomePage() {
           </div>
           <div className="home-hero-search">
             <SearchBar neighborhoods={catalog.data?.neighborhoods || []} />
+            {homeCategories.length > 0 && (
+              <nav className="home-category-row" aria-label="Categorias">
+                {homeCategories.map((category) => (
+                  <Link
+                    key={category.id}
+                    to={`/busca?categoria=${category.slug}`}
+                    className="home-category-chip"
+                  >
+                    <span aria-hidden="true">
+                      <CategoryIcon name={category.icon} className="h-4 w-4" />
+                    </span>
+                    <span>{category.name}</span>
+                  </Link>
+                ))}
+              </nav>
+            )}
             <ul className="hero-trust">
               <li>
                 <Building2 size={16} />
@@ -152,7 +171,7 @@ export function HomePage() {
         ) : (
           <>
             <section
-              className="category-grid grid grid-cols-4 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6"
+              className="category-grid hidden gap-2 sm:gap-3 md:grid md:grid-cols-3 lg:grid-cols-6"
               aria-label="Categorias"
             >
               {(catalog.data?.categories ?? [])

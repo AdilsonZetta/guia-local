@@ -46,7 +46,9 @@ export function LoginPage() {
   const [message, setMessage] = useState('')
   const [registerBusiness, setRegisterBusiness] = useState(false)
   const from: unknown =
-    location.state?.from || new URLSearchParams(location.search).get('retorno')
+    location.state?.from ||
+    new URLSearchParams(location.search).get('next') ||
+    new URLSearchParams(location.search).get('retorno')
   const destination =
     typeof from === 'string' &&
     from.startsWith('/') &&
@@ -107,7 +109,7 @@ export function LoginPage() {
     setBusy(true)
     setError('')
     setMessage('')
-    const emailRedirectTo = `${window.location.origin}${BASE_PATH}/entrar?retorno=${encodeURIComponent(destination)}`
+    const emailRedirectTo = `${window.location.origin}${BASE_PATH}/entrar?next=${encodeURIComponent(destination)}`
     try {
       if (tab === 'login') {
         const { error } = await supabase.auth.signInWithPassword({
@@ -400,7 +402,7 @@ export function LoginPage() {
                   const result = await supabase.auth.signInWithOtp({
                     email: email.trim(),
                     options: {
-                      emailRedirectTo: `${window.location.origin}${BASE_PATH}/entrar?retorno=${encodeURIComponent(destination)}`,
+                      emailRedirectTo: `${window.location.origin}${BASE_PATH}/entrar?next=${encodeURIComponent(destination)}`,
                       shouldCreateUser: false,
                     },
                   })

@@ -388,7 +388,7 @@ export function BusinessProfilePage() {
           </p>
           <Rating {...ratingView(business)} />
         </div>
-        <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:gap-3">
+        <div className="profile-actions grid w-full min-w-0 grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:gap-3">
           <Button
             variant="outline"
             className="w-full min-w-0 sm:w-auto"
