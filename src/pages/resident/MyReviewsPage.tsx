@@ -85,10 +85,11 @@ export function MyReviewsPage() {
   }
   return (
     <PageContent
-      title="Minhas avaliações"
-      description="Acompanhe suas contribuições e o retorno das empresas."
+      className="app-screen"
+      title="Avaliações"
+      description="O que você escreveu e o retorno das empresas."
     >
-      <div className="flex gap-5 border-b border-line">
+      <div className="app-tabs" role="tablist" aria-label="Filtrar avaliações">
         {[
           { id: 'all', label: 'Todas' },
           { id: 'published', label: 'Publicadas' },
@@ -96,7 +97,10 @@ export function MyReviewsPage() {
         ].map((t) => (
           <button
             key={t.id}
-            className={`border-b-2 px-3 py-3 font-bold ${filter === t.id ? 'border-brand text-brand' : 'border-transparent text-muted'}`}
+            type="button"
+            role="tab"
+            aria-selected={filter === t.id}
+            className={filter === t.id ? 'is-active' : ''}
             onClick={() => setFilter(t.id)}
           >
             {t.label}

@@ -53,11 +53,13 @@ export function BusinessCard({
   source = 'search',
   wide = false,
   city = 'Uberaba',
+  presentation = 'directory',
 }: {
   business: CardBusiness
   source?: string
   city?: string
   wide?: boolean
+  presentation?: 'directory' | 'rail' | 'tile'
 }) {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
@@ -132,6 +134,68 @@ export function BusinessCard({
       source: new URLSearchParams(window.location.search).get('src') || source,
       userId: user?.id,
     })
+  }
+  if (presentation !== 'directory') {
+    return (
+      <article className={`spot-card spot-card-${presentation}`}>
+        <div className="relative">
+          <Link to={href} className={`spot-photo${business.cover_url ? '' : ' spot-photo-empty'}`}>
+            {business.cover_url ? (
+              <Photo
+                src={business.cover_url}
+                alt=""
+                width={640}
+                height={presentation === 'rail' ? 640 : 400}
+                loading="lazy"
+                decoding="async"
+                className="spot-fill"
+              />
+            ) : (
+              <span className="spot-fallback">
+                {business.logo_url ? (
+                  <img src={business.logo_url} alt="" width={72} height={72} className="spot-logo" />
+                ) : (
+                  <BrandTile business={business} className="!h-16 !w-16" />
+                )}
+              </span>
+            )}
+          </Link>
+          <FavoriteButton
+            saved={saved}
+            busy={favoriteBusy}
+            onToggle={() => void toggle()}
+            className="spot-save"
+          />
+        </div>
+        <div className="spot-copy">
+          <Link to={href} className="spot-name">
+            {business.name}
+          </Link>
+          <p className="spot-meta">{business.categories?.name || place}</p>
+          <Rating
+            className="spot-rating"
+            rating={viewed.rating}
+            count={viewed.count}
+            source={viewed.source}
+            compact
+          />
+          {presentation === 'tile' && wa ? (
+            <div className="spot-actions">
+              <WhatsAppPill href={wa} label="WhatsApp" className="text-sm" onClick={trackWhatsApp} />
+            </div>
+          ) : presentation === 'tile' && tel ? (
+            <div className="spot-actions">
+              <CallPill href={tel} className="text-sm" />
+            </div>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      </article>
+    )
   }
   return (
     <article className={`business-card ${wide ? 'business-card-wide' : ''} ${business.cover_url ? 'business-card-photo' : 'business-card-plain'}`}>

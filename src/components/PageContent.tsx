@@ -1,18 +1,21 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { cn } from '@/lib/utils'
 import { Card } from './ui/Card'
 import { Button } from './ui/Button'
 export function PageContent({
   title,
   description,
   children,
+  className,
 }: {
   title: string
   description?: string
   children: ReactNode
+  className?: string
 }) {
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 md:py-12">
+    <div className={cn('mx-auto max-w-6xl space-y-6 px-4 py-8 md:py-12', className)}>
       <div>
         <h1 className="text-3xl font-extrabold text-ink">{title}</h1>
         {description && <p className="mt-2 text-muted">{description}</p>}

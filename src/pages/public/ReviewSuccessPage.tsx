@@ -42,12 +42,12 @@ export function ReviewSuccessPage() {
   const { business, review } = resource.data
   if (!review) return <Navigate to={`/empresa/${slug}/avaliar`} replace />
   return (
-    <section className="success-page px-4 py-12 text-center">
+    <section className="app-page success-page text-center">
       <span className="mx-auto flex h-32 w-32 items-center justify-center rounded-full bg-green-soft text-brand">
         <Check size={75} strokeWidth={4} />
       </span>
       <h1 className="mt-5 text-4xl font-extrabold md:text-5xl">
-        Sua avaliação foi enviada!
+        Avaliação enviada
       </h1>
       <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-orange-soft px-4 py-2 text-ink">
         <Clock size={22} />

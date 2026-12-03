@@ -11,12 +11,14 @@ export function SearchBar({
   neighborhood = '',
   live = false,
   onSearch,
+  variant = 'full',
 }: {
   neighborhoods: Pick<Tables<'neighborhoods'>, 'id' | 'name' | 'slug'>[]
   query?: string
   neighborhood?: string
   live?: boolean
   onSearch?: (next: { q: string; bairro: string }) => void
+  variant?: 'full' | 'app'
 }) {
   const [q, setQ] = useState(query)
   const [bairro, setBairro] = useState(neighborhood)
@@ -50,9 +52,38 @@ export function SearchBar({
     if (onSearch) onSearch({ q: trimmed, bairro })
     else navigate(`/busca?${new URLSearchParams({ q: trimmed, bairro })}`)
   }, [debouncedQ, live, query, bairro, onSearch, navigate])
+  if (variant === 'app') {
+    return (
+      <form
+        className="app-search"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault()
+          go(q, bairro)
+        }}
+      >
+        <label>
+          <Search aria-hidden="true" size={20} />
+          <input
+            name="q"
+            aria-label="O que você procura?"
+            placeholder="Encanador, padaria, pet shop…"
+            enterKeyHint="search"
+            autoComplete="off"
+            value={q}
+            onChange={(event) => setQ(event.target.value)}
+          />
+        </label>
+        <button className="btn-primary" type="submit">
+          Buscar
+        </button>
+      </form>
+    )
+  }
   return (
     <form
       className="search-bar"
+      role="search"
       onSubmit={(event) => {
         event.preventDefault()
         go(q, bairro)

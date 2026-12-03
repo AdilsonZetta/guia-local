@@ -50,7 +50,7 @@ export function WriteReviewPage() {
     )
   if (profile?.status === 'suspended')
     return (
-      <PageContent title="Conta suspensa">
+      <PageContent className="app-screen" title="Conta suspensa">
         <Notice error>
           {profile.suspension_reason ||
             'Entre em contato com a equipe do Uixi.'}
@@ -60,14 +60,14 @@ export function WriteReviewPage() {
   if (resource.loading) return <Spinner />
   if (resource.error)
     return (
-      <PageContent title="Avaliar empresa">
+      <PageContent className="app-screen" title="Avaliar empresa">
         <LoadError message={resource.error} retry={resource.reload} />
       </PageContent>
     )
   const business = resource.data?.business
   if (!business) return <MissingBusiness />
   return (
-    <div className="site-container space-y-6 py-7">
+    <div className="app-page">
       <nav className="flex flex-wrap gap-3 text-sm text-muted">
         <Link to="/">Início</Link>
         <span>/</span>
