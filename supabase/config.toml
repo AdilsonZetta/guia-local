@@ -1,0 +1,8 @@
+# Function gateway settings for the hosted Guia Local project.
+# verify_jwt is off because the caller is pg_net, which sends PUSH_WEBHOOK_SECRET
+# rather than a user JWT. The function rejects any other bearer token.
+
+project_id = "guia-local"
+
+[functions.send-web-push]
+verify_jwt = false

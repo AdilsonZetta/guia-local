@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { useResource } from '@/lib/public-data'
 import { checked } from '@/lib/management'
 import { searchBusinesses } from '@/lib/business-search'
+import { PushAlerts } from '@/components/pwa/PushAlerts'
 
 export function NotificationBell() {
   const { user } = useAuth()
@@ -79,6 +80,7 @@ export function NotificationBell() {
               Marcar todas como lidas
             </button>
           </div>
+          <PushAlerts compact />
           {(error || resource.error) && (
             <p role="alert" className="p-4 text-red-600">
               {error || resource.error}

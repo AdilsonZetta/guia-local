@@ -1,6 +1,6 @@
 /* Uixi service worker. Scope stays under the Vite base /guia-local/. */
 const BASE = '/guia-local/'
-const CACHE = 'uixi-shell-v1'
+const CACHE = 'uixi-shell-v2'
 const SHELL = [
   `${BASE}index.html`,
   `${BASE}offline.html`,
@@ -28,6 +28,25 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting()
+})
+
+self.addEventListener('push', (event) => {
+  const payload = readPushPayload(event)
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: `${BASE}icons/icon-192.png`,
+      badge: `${BASE}icons/icon-192.png`,
+      lang: 'pt-BR',
+      data: { link: payload.link },
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = notificationUrl(event.notification.data && event.notification.data.link)
+  event.waitUntil(openNotification(target))
 })
 
 self.addEventListener('fetch', (event) => {
@@ -81,6 +100,48 @@ async function networkFirstNavigation(request) {
       Response.error()
     )
   }
+}
+
+function readPushPayload(event) {
+  const fallback = { title: 'Uixi', body: '', link: BASE }
+  if (!event.data) return fallback
+  try {
+    const parsed = event.data.json()
+    if (!parsed || typeof parsed !== 'object') return fallback
+    return {
+      title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : 'Uixi',
+      body: typeof parsed.body === 'string' ? parsed.body : '',
+      link: typeof parsed.link === 'string' ? parsed.link : BASE,
+    }
+  } catch {
+    return fallback
+  }
+}
+
+function notificationUrl(link) {
+  const path =
+    typeof link === 'string' && link.startsWith('/') && !link.startsWith('//') && !link.includes('\\')
+      ? link
+      : BASE
+  const withBase = path === '/guia-local' || path.startsWith(BASE) ? path : `${BASE}${path.replace(/^\//, '')}`
+  return new URL(withBase, self.location.origin).href
+}
+
+async function openNotification(target) {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  for (const client of windows) {
+    if (!client.url.startsWith(`${self.location.origin}${BASE}`) || !('focus' in client)) continue
+    await client.focus()
+    if ('navigate' in client) {
+      try {
+        await client.navigate(target)
+      } catch {
+        /* The focused window stays open. */
+      }
+    }
+    return
+  }
+  await self.clients.openWindow(target)
 }
 
 async function cacheFirst(request) {

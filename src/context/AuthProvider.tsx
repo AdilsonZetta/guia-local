@@ -9,6 +9,7 @@ import {
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { releasePushSubscription } from '@/lib/web-push'
 import type { Tables, UserRole } from '@/lib/database.types'
 
 export type Profile = Tables<'profiles'>
@@ -121,6 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session?.user) await loadProfile(session.user.id)
       },
       signOut: async () => {
+        await releasePushSubscription()
         await supabase.auth.signOut()
         setProfile(null)
         setBusiness(null)

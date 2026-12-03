@@ -275,6 +275,16 @@ export interface Database {
         read_at: string | null
         created_at: string
       }>
+      push_subscriptions: Table<{
+        id: string
+        user_id: string
+        endpoint: string
+        p256dh: string
+        auth_key: string
+        user_agent: string | null
+        created_at: string
+        updated_at: string
+      }>
       whatsapp_clicks: Table<{
         id: string
         business_id: string
@@ -324,6 +334,15 @@ export interface Database {
       home_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       business_admin_counts: { Args: Record<PropertyKey, never>; Returns: Json }
       business_category_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      register_push_subscription: {
+        Args: {
+          p_endpoint: string
+          p_p256dh: string
+          p_auth_key: string
+          p_user_agent?: string | null
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       business_status: BusinessStatus

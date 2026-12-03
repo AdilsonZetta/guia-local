@@ -14,6 +14,7 @@ import {
   TextField,
   Toggle,
 } from '@/components/Management'
+import { PushAlerts } from '@/components/pwa/PushAlerts'
 export function BusinessSettingsPage() {
   return (
     <BusinessGate>
@@ -126,6 +127,7 @@ function Settings() {
             <p className="text-muted">
               Escolha o que você deseja receber por e-mail ou no sistema.
             </p>
+            <PushAlerts title="h3" />
             {[
               {
                 label: 'Novas avaliações',

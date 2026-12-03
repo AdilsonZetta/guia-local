@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Spinner } from '@/components/ui/Spinner'
+import { PushAlerts } from '@/components/pwa/PushAlerts'
 export function AccountPage() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth()
   const [name, setName] = useState('')
@@ -217,6 +218,9 @@ export function AccountPage() {
                 {busy ? 'Salvando…' : 'Salvar alterações'}
               </Button>
             </form>
+          </Card>
+          <Card className="max-w-2xl p-6">
+            <PushAlerts />
           </Card>
           <Card className="max-w-2xl space-y-4 p-6">
             <h2 className="text-lg font-bold">Privacidade e acesso</h2>
