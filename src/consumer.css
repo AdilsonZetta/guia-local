@@ -362,6 +362,9 @@ button.app-cat {
   border-radius: 18px;
   background: #fff;
 }
+.spot-card-tile {
+  position: relative;
+}
 .spot-card-tile .spot-photo {
   aspect-ratio: 16 / 10;
 }
@@ -613,6 +616,70 @@ button.app-cat {
   }
   .public-shell .resident-layout > aside {
     display: none;
+  }
+  .spot-card-tile {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 44px;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(35, 41, 42, 0.08);
+  }
+  .spot-card-tile.spot-card-photo {
+    grid-template-columns: 96px minmax(0, 1fr) 44px;
+  }
+  .spot-card-tile .spot-photo,
+  .spot-card-tile .spot-photo-empty {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    min-height: 0;
+    aspect-ratio: auto;
+    border-radius: 14px;
+  }
+  .spot-card-tile.spot-card-photo .spot-fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .spot-card-tile.spot-card-photo .spot-photo {
+    width: 96px;
+    height: 72px;
+  }
+  .spot-card-tile .spot-logo,
+  .spot-card-tile .spot-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .spot-card-tile .spot-copy {
+    padding: 0;
+    gap: 0;
+  }
+  .spot-card-tile .spot-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+  }
+  .spot-card-tile .spot-actions {
+    margin-top: 6px;
+  }
+  .spot-card-tile .spot-actions .btn-whatsapp,
+  .spot-card-tile .spot-actions .btn-outline {
+    min-height: 32px;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 0.8125rem;
+  }
+  .spot-card-tile .spot-save {
+    position: static;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    box-shadow: none;
   }
   .app-hero-card,
   .app-hero-copy {
