@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { PwaRoot } from '@/components/pwa/PwaRoot'
 import { AuthProvider } from '@/context/AuthProvider'
 import { RequireAuth } from '@/components/RequireAuth'
 import { PublicLayout } from '@/components/layout/PublicLayout'
@@ -153,6 +154,7 @@ const ResidentShell = lazy(() =>
 
 export default function App() {
   return (
+    <PwaRoot>
     <AuthProvider>
       <BrowserRouter basename="/guia-local">
         <Routes>
@@ -228,5 +230,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+    </PwaRoot>
   )
 }
