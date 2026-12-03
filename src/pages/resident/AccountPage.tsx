@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthProvider'
+import { NotificationBell } from '@/components/layout/ManagementTools'
 import { supabase } from '@/lib/supabase'
 import { PageContent, Notice } from '@/components/PageContent'
 import { Card } from '@/components/ui/Card'
@@ -9,7 +11,7 @@ import { Field, Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Spinner } from '@/components/ui/Spinner'
 export function AccountPage() {
-  const { user, profile, loading, refreshProfile, signOut } = useAuth()
+  const { user, profile, loading, refreshProfile, signOut, isAdmin, isBusiness } = useAuth()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [review, setReview] = useState(true)
@@ -125,10 +127,27 @@ export function AccountPage() {
                   .map((n) => n[0])
                   .join('')}
               </span>
-              <div>
+              <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-extrabold">{name}</h2>
                 <p className="text-muted">{user?.email}</p>
               </div>
+              <NotificationBell />
+            </div>
+            <div className="mb-6 flex flex-wrap gap-3">
+              {isAdmin ? (
+                <Link className="btn-outline" to="/admin">
+                  Admin
+                </Link>
+              ) : null}
+              {isBusiness ? (
+                <Link className="btn-outline" to="/empresa-area/painel">
+                  Área da empresa
+                </Link>
+              ) : (
+                <Link className="btn-outline" to="/entrar?tipo=empresa">
+                  Cadastrar negócio
+                </Link>
+              )}
             </div>
             <form onSubmit={save} className="space-y-5">
               <Field label="Nome completo *">

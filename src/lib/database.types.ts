@@ -13,6 +13,7 @@ export type BusinessStatus =
 export type ReviewStatus =
   'pending' | 'published' | 'adjustment_requested' | 'removed' | 'flagged'
 export type SuggestionStatus = 'pending' | 'registration_created' | 'archived'
+export type NewsStatus = 'draft' | 'published' | 'rejected'
 
 type Table<T> = {
   Row: T
@@ -274,6 +275,34 @@ export interface Database {
         link: string | null
         read_at: string | null
         created_at: string
+      }>
+      news_feed: Table<{
+        id: string
+        title: string
+        slug: string
+        summary: string
+        body: string
+        reading_minutes: number
+        sources: Json
+        published_at: string | null
+        created_at: string
+      }>
+      news_articles: Table<{
+        id: string
+        title: string
+        slug: string
+        summary: string
+        body: string
+        reading_minutes: number
+        sources: Json
+        status: NewsStatus
+        generated_by_ai: boolean
+        cluster_key: string
+        created_by: string | null
+        published_at: string | null
+        published_by: string | null
+        created_at: string
+        updated_at: string
       }>
       whatsapp_clicks: Table<{
         id: string

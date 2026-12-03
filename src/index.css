@@ -788,6 +788,7 @@ body {
 
 /* Mobile tab bar is a solid ink pill. Phone overrides must not pin it to the screen edge. */
 .mobile-bottom-nav {
+  display: grid;
   position: fixed;
   z-index: 40;
   left: 12px;
@@ -798,7 +799,7 @@ body {
   height: 64px;
   margin-inline: auto;
   box-sizing: border-box;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
   gap: 2px;
   padding: 6px;
@@ -1955,7 +1956,17 @@ textarea {
   }
 }
 @media (min-width: 768px) {
-  .mobile-bottom-nav,
+  .mobile-bottom-nav {
+    display: grid;
+    max-width: 720px;
+    height: 68px;
+  }
   .home-category-row,
   .pwa-install { display: none; }
+  .public-shell {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+  body:has(.mobile-bottom-nav) .pwa-update {
+    bottom: calc(68px + 20px + env(safe-area-inset-bottom));
+  }
 }

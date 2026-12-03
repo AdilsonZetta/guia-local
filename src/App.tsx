@@ -152,6 +152,35 @@ const ResidentShell = lazy(() =>
     default: module.ResidentShell,
   })),
 )
+const NewsListPage = lazy(() =>
+  import('@/pages/public/NewsListPage').then((module) => ({
+    default: module.NewsListPage,
+  })),
+)
+const NewsArticlePage = lazy(() =>
+  import('@/pages/public/NewsArticlePage').then((module) => ({
+    default: module.NewsArticlePage,
+  })),
+)
+const AdminNewsPage = lazy(() =>
+  import('@/pages/admin/AdminNewsPage').then((module) => ({
+    default: module.AdminNewsPage,
+  })),
+)
+const DevNewsArticlePreview = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/pages/dev/DevNewsArticlePreview').then((module) => ({
+        default: module.DevNewsArticlePreview,
+      })),
+    )
+  : null
+const DevAdminNewsPreview = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/pages/dev/DevAdminNewsPreview').then((module) => ({
+        default: module.DevAdminNewsPreview,
+      })),
+    )
+  : null
 
 export default function App() {
   return (
@@ -176,6 +205,11 @@ export default function App() {
             <Route path="/empresa/:slug/avaliar" element={<WriteReviewPage />} />
             <Route path="/empresa/:slug/avaliar/enviada" element={<ReviewSuccessPage />} />
             <Route path="/indicar" element={<SuggestPage />} />
+            <Route path="/noticia" element={<NewsListPage />} />
+            {DevNewsArticlePreview ? (
+              <Route path="/noticia/exemplo-visual" element={<DevNewsArticlePreview />} />
+            ) : null}
+            <Route path="/noticia/:slug" element={<NewsArticlePage />} />
             <Route path="/entrar" element={<LoginPage />} />
             <Route
               path="/morador"
@@ -209,8 +243,14 @@ export default function App() {
             <Route path="buscas" element={<AdminSearchesPage />} />
             <Route path="categorias" element={<AdminCategoriesPage />} />
             <Route path="usuarios" element={<AdminUsersPage />} />
+            <Route path="noticias" element={<AdminNewsPage />} />
             <Route path="configuracoes" element={<AdminSettingsPage />} />
           </Route>
+          {DevAdminNewsPreview ? (
+            <Route path="/dev/admin-noticias" element={<AdminLayout />}>
+              <Route index element={<DevAdminNewsPreview />} />
+            </Route>
+          ) : null}
           <Route
             path="/empresa-area"
             element={
