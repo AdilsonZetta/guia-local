@@ -1,6 +1,8 @@
-/* Uixi service worker. Scope stays under the Vite base /guia-local/. */
-const BASE = '/guia-local/'
-const CACHE = 'uixi-shell-v1'
+/* Uixi service worker.
+   The script lives at the app root: /sw.js on uixi.com.br and /guia-local/sw.js on GitHub Pages.
+   Scope cannot be wider than that directory, which is also where the built assets are. */
+const BASE = new URL('./', self.location).pathname
+const CACHE = 'uixi-shell-v2'
 const SHELL = [
   `${BASE}index.html`,
   `${BASE}offline.html`,
@@ -30,12 +32,16 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting()
 })
 
+function inApp(pathname) {
+  return BASE === '/' || pathname === BASE.slice(0, -1) || pathname.startsWith(BASE)
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
-  if (!url.pathname.startsWith(BASE)) return
+  if (!inApp(url.pathname)) return
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstNavigation(request))

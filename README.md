@@ -10,7 +10,8 @@ Interface em português (pt-BR).
 
 ## Endereços
 
-- Site: https://adilsonzetta.github.io/guia-local/
+- Site: https://uixi.com.br/ (domínio personalizado, na raiz)
+- Site anterior, que continua no ar: https://adilsonzetta.github.io/guia-local/
 - Código: https://github.com/AdilsonZetta/guia-local
 - Backend: [Supabase](https://supabase.com) (projeto **Guia Local**, região São Paulo)
 
@@ -36,7 +37,7 @@ Há outras empresas e moradores de exemplo no mesmo padrão (`@example.com`).
 
 ## Stack
 
-Vite, React, TypeScript, Tailwind CSS, supabase-js. O app é uma SPA hospedada no GitHub Pages (`/guia-local/`).
+Vite, React, TypeScript, Tailwind CSS, supabase-js. O app é uma SPA no GitHub Pages. No domínio personalizado ela abre na raiz (`https://uixi.com.br/`); no endereço do repositório continua em `/guia-local/`.
 
 ## Desenvolvimento local
 
@@ -47,7 +48,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-O Vite usa `base: /guia-local/`. As variáveis `VITE_*` entram no bundle do navegador; a chave `anon`/`publishable` é pública por desenho. A chave `service_role` nunca deve ir para o frontend nem para o repositório.
+Em desenvolvimento o Vite continua em `base: /guia-local/` (`http://localhost:5173/guia-local/`). O build de produção emite os assets em caminho relativo e o `index.html` escolhe `/` ou `/guia-local/` conforme o host. As variáveis `VITE_*` entram no bundle do navegador; a chave `anon`/`publishable` é pública por desenho. A chave `service_role` nunca deve ir para o frontend nem para o repositório.
 
 ## O que já está no banco
 
@@ -57,4 +58,4 @@ O projeto Supabase já tem o esquema, RLS, buckets de Storage (`business-photos`
 
 - **Login com Google**: o botão aparece, mas ainda falta configurar um cliente OAuth do Google no Supabase.
 - **E-mail (link mágico e confirmação)**: o projeto usa o SMTP padrão do Supabase, que tem limite diário baixo. Em produção, configure um SMTP próprio.
-- **URLs de autenticação**: no painel do Supabase, em Authentication → URL Configuration, defina o Site URL como `https://adilsonzetta.github.io/guia-local/` e acrescente essa origem em Redirect URLs (e `http://localhost:5173/guia-local/` para desenvolvimento).
+- **URLs de autenticação**: no painel do Supabase, em Authentication → URL Configuration, o Site URL pode ser `https://uixi.com.br/`. Em Redirect URLs, mantenha as origens que servem o app: `https://uixi.com.br/**`, `https://www.uixi.com.br/**`, `https://adilsonzetta.github.io/guia-local/**` e `http://localhost:5173/guia-local/**`. Sem o domínio correspondente, a confirmação de e-mail e a recuperação de senha falham nesse endereço.

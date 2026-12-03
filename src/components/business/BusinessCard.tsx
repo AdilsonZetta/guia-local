@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { logWhatsAppClick } from '@/lib/analytics'
 import type { PublicBusiness } from '@/lib/public-data'
+import { stripAppBase } from '@/lib/app-base'
 import { businessLocation, businessTelHref, businessWhatsappHref, cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthProvider'
 import { supabase } from '@/lib/supabase'
@@ -95,8 +96,7 @@ export function BusinessCard({
       navigate('/entrar', {
         state: {
           from:
-            window.location.pathname.replace(/^\/guia-local/, '') +
-            window.location.search,
+            stripAppBase(window.location.pathname) + window.location.search,
         },
       })
       return

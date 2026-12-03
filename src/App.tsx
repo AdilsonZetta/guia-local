@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { routerBasename } from '@/lib/app-base'
 import { PwaRoot } from '@/components/pwa/PwaRoot'
 import { AuthProvider } from '@/context/AuthProvider'
 import { RequireAuth } from '@/components/RequireAuth'
@@ -156,7 +157,9 @@ export default function App() {
   return (
     <PwaRoot>
     <AuthProvider>
-      <BrowserRouter basename="/guia-local">
+      <BrowserRouter
+        basename={routerBasename(window.location.hostname, window.location.pathname)}
+      >
         <Routes>
           <Route
             path="/l/:slug"
