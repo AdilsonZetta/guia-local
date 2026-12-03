@@ -42,7 +42,23 @@
     <main>
       <h1>Sem conexão</h1>
       <p>O <span translate="no">Uixi</span> precisa da internet para buscar empresas. Tente de novo quando a rede voltar.</p>
-      <a href="/guia-local/">Tentar de novo</a>
+      <a id="retry" href="/">Tentar de novo</a>
+      <script>
+        /* Same host rule as src/lib/app-base.js. This page can open on a deep link. */
+        ;(function () {
+          var host = location.hostname
+          var path = location.pathname
+          var home = '/'
+          if (host === 'uixi.com.br' || host === 'www.uixi.com.br') home = '/'
+          else if (
+            host.endsWith('.github.io') ||
+            path === '/guia-local' ||
+            path.indexOf('/guia-local/') === 0
+          )
+            home = '/guia-local/'
+          document.getElementById('retry').href = home
+        })()
+      </script>
     </main>
   </body>
 </html>

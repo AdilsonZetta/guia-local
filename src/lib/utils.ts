@@ -183,8 +183,6 @@ export const WEEKDAYS = [
   { value: 6, label: 'Sábado', short: 'Sáb' },
 ]
 
-export const BASE_PATH = '/guia-local'
-
 export function businessLocation(
   business: {
     location_display: string

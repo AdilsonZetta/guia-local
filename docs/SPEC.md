@@ -1,12 +1,12 @@
 # Guia Local — especificação de implementação
 
 App em português (pt-BR), tema verde `#0F7B5A`, fonte Nunito, cards e sidebar.
-Stack: Vite + React + TypeScript + Tailwind v4 + supabase-js + React Router (BrowserRouter, basename `/guia-local/`).
+Stack: Vite + React + TypeScript + Tailwind v4 + supabase-js + React Router (BrowserRouter). O basename é `/` em uixi.com.br e `/guia-local` em github.io e no dev local.
 Todos os dados vêm do Supabase. Proibido deixar arrays mockados no lugar de consultas reais.
 
 Cliente: `src/lib/supabase.ts`. Tipos: `src/lib/database.types.ts`.
 Auth: `src/context/AuthProvider.tsx`. Utilitários: `src/lib/utils.ts`, `src/lib/analytics.ts`.
-Hospedagem: GitHub Pages em `https://adilsonzetta.github.io/guia-local/`.
+Hospedagem: GitHub Pages. Domínio personalizado na raiz (`https://uixi.com.br/`) e o project site em `https://adilsonzetta.github.io/guia-local/`. Os dois usam o mesmo build.
 
 ## Rotas (já declaradas em App.tsx)
 
@@ -102,4 +102,4 @@ Usar `useAuth().business`. Se o usuário ainda não tiver empresa, oferecer o ca
 - UI 100% pt-BR, responsiva.
 - `npm run build` e `tsc` precisam passar.
 - Não commitar `.env.local` nem service_role.
-- Não quebrar AuthProvider, router basename nem `vite.config.ts` `base`.
+- Não quebrar AuthProvider. A base do Vite e o basename do router dependem do host (`src/lib/app-base.ts`); os dois endereços publicados precisam continuar abrindo.

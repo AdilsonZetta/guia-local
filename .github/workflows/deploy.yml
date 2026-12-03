@@ -29,7 +29,15 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       - name: SPA fallback for GitHub Pages
-        run: cp dist/index.html dist/404.html
+        # Deep links have no file on Pages. 404.html must stay a copy of the shell:
+        # the shell picks /assets on uixi.com.br and /guia-local/assets on github.io.
+        run: |
+          cp dist/index.html dist/404.html
+          grep -q 'data-uixi-asset-base' dist/404.html
+          if grep -q 'src="./' dist/404.html || grep -q 'href="./' dist/404.html; then
+            echo '404.html ainda aponta assets relativos' >&2
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

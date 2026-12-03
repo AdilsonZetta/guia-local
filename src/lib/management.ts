@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { supabase } from './supabase'
 import type { Database, Tables } from './database.types'
-import { BASE_PATH, downloadTextFile } from './utils'
+import { publicAbsoluteUrl } from './app-base'
+import { downloadTextFile } from './utils'
 export async function checked<
   R extends { data: unknown; error: { message: string } | null },
 >(request: PromiseLike<R>): Promise<Extract<R, { error: null }>['data']> {
@@ -101,7 +102,12 @@ export function useAction() {
 }
 
 export function publicUrl(path: string) {
-  return `${window.location.origin}${BASE_PATH}${path}`
+  return publicAbsoluteUrl(
+    window.location.origin,
+    window.location.hostname,
+    window.location.pathname,
+    path,
+  )
 }
 
 export async function share(url: string, title: string) {

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { appBaseHref } from '@/lib/app-base'
 
 const DISMISS_KEY = 'uixi-install-dismiss:v1'
 const VISITS_KEY = 'uixi-visits:v1'
@@ -187,7 +188,7 @@ export function InstallPrompt() {
     >
       <p className="pwa-install-title" id={titleId} role="status">
         <img
-          src={`${import.meta.env.BASE_URL}favicon.svg`}
+          src={`${appBaseHref(window.location.hostname, window.location.pathname)}favicon.svg`}
           alt=""
           width={28}
           height={28}

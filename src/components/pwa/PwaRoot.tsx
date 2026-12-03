@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { appBaseHref } from '@/lib/app-base'
 
 const ACCEPTED_KEY = 'uixi-update-accepted'
 const RELOAD_KEY = 'uixi-sw-reload'
@@ -6,6 +7,13 @@ const RELOAD_KEY = 'uixi-sw-reload'
 let listening = false
 let booted = false
 let notifyWaiting: (worker: ServiceWorker) => void = () => {}
+
+function workerScope() {
+  return new URL(
+    appBaseHref(window.location.hostname, window.location.pathname),
+    window.location.origin,
+  ).href
+}
 
 function acceptUpdate(worker: ServiceWorker | null) {
   if (!worker) return
@@ -58,9 +66,9 @@ function bootServiceWorker() {
   }
 
   const register = () => {
-    const base = import.meta.env.BASE_URL
+    const scope = workerScope()
     void navigator.serviceWorker
-      .register(`${base}sw.js`, { scope: base, updateViaCache: 'none' })
+      .register(new URL('sw.js', scope).href, { scope, updateViaCache: 'none' })
       .then((registration) => {
         watchRegistration(registration)
         void registration.update()
@@ -75,7 +83,7 @@ function bootServiceWorker() {
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return
-    void navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL).then((registration) => {
+    void navigator.serviceWorker.getRegistration(workerScope()).then((registration) => {
       void registration?.update()
     })
   })

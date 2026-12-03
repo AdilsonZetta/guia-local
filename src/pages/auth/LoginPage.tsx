@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Mail } from 'lucide-react'
 import { BrandMark } from '@/components/BrandMark'
 import { supabase } from '@/lib/supabase'
-import { BASE_PATH } from '@/lib/utils'
+import { publicAbsoluteUrl } from '@/lib/app-base'
 import { useAuth } from '@/context/AuthProvider'
 import { BusinessRegistrationForm } from '@/components/forms/BusinessRegistrationForm'
 import { Card } from '@/components/ui/Card'
@@ -12,6 +12,15 @@ import { Field, Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/PageContent'
 import { Spinner } from '@/components/ui/Spinner'
+function authRedirect(path: string) {
+  return publicAbsoluteUrl(
+    window.location.origin,
+    window.location.hostname,
+    window.location.pathname,
+    path,
+  )
+}
+
 function authError(message: string) {
   if (/invalid login credentials/i.test(message))
     return 'E-mail ou senha incorretos. Confira seus dados.'
@@ -109,7 +118,7 @@ export function LoginPage() {
     setBusy(true)
     setError('')
     setMessage('')
-    const emailRedirectTo = `${window.location.origin}${BASE_PATH}/entrar?next=${encodeURIComponent(destination)}`
+    const emailRedirectTo = authRedirect(`/entrar?next=${encodeURIComponent(destination)}`)
     try {
       if (tab === 'login') {
         const { error } = await supabase.auth.signInWithPassword({
@@ -402,7 +411,9 @@ export function LoginPage() {
                   const result = await supabase.auth.signInWithOtp({
                     email: email.trim(),
                     options: {
-                      emailRedirectTo: `${window.location.origin}${BASE_PATH}/entrar?next=${encodeURIComponent(destination)}`,
+                      emailRedirectTo: authRedirect(
+                        `/entrar?next=${encodeURIComponent(destination)}`,
+                      ),
                       shouldCreateUser: false,
                     },
                   })
@@ -435,7 +446,7 @@ export function LoginPage() {
                   const result = await supabase.auth.resetPasswordForEmail(
                     email.trim(),
                     {
-                      redirectTo: `${window.location.origin}${BASE_PATH}/entrar`,
+                      redirectTo: authRedirect('/entrar'),
                     },
                   )
                   setBusy(false)

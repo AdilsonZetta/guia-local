@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import { useResource } from '@/lib/public-data'
+import { stripAppBase } from '@/lib/app-base'
 import { checked } from '@/lib/management'
 import { searchBusinesses } from '@/lib/business-search'
 
@@ -93,7 +94,7 @@ export function NotificationBell() {
               className={`border-b border-line p-4 ${!n.read_at ? 'bg-brand-soft' : ''}`}
             >
               <Link
-                to={(n.link || '/').replace(/^\/guia-local/, '')}
+                to={stripAppBase(n.link || '/')}
                 onClick={() => {
                   void read(n.id)
                   setOpen(false)
