@@ -309,7 +309,7 @@ export function BusinessProfilePage() {
         className="rounded-xl border border-line bg-white p-4"
       >
         <div className="flex gap-4">
-          <span className="avatar !h-14 !w-14 !bg-indigo-50 !text-ink">
+          <span className="avatar !h-14 !w-14 !bg-brand-soft !text-ink">
             {author
               .split(' ')
               .slice(0, 2)
@@ -367,24 +367,42 @@ export function BusinessProfilePage() {
     )
   }
   return (
-    <div className="site-container space-y-5 py-5">
-      <nav className="flex min-w-0 flex-wrap gap-x-2 gap-y-1 text-sm text-muted">
+    <div className="app-page app-profile">
+      <div className="app-profile-hero">
+        {pictures[0] ? (
+          <button type="button" onClick={() => setLightbox(pictures[0].url)}>
+            <Photo
+              src={pictures[0].url}
+              alt={pictures[0].alt || business.name}
+              width={1200}
+              height={720}
+              fetchPriority="high"
+              className="h-full w-full object-cover"
+            />
+          </button>
+        ) : (
+          <div className="app-profile-fallback">
+            <BrandTile business={business} className="!h-20 !w-20 !rounded-2xl" />
+          </div>
+        )}
+      </div>
+      <nav className="app-crumb" aria-label="Trilha">
         <Link to="/">Início</Link>
-        <span>/</span>
+        <span aria-hidden="true">/</span>
         <Link to={`/busca?categoria=${business.categories?.slug || ''}`}>
           {business.categories?.name}
         </Link>
-        <span>/</span>
+        <span aria-hidden="true">/</span>
         <span className="min-w-0 break-words text-ink">{business.name}</span>
       </nav>
-      <div className="flex flex-wrap items-center gap-3 py-1 sm:gap-5 sm:py-2">
+      <div className="app-profile-head flex flex-wrap items-center gap-3 py-1 sm:gap-5 sm:py-2">
         <BrandTile business={business} className="!h-14 !w-14 !rounded-2xl sm:!h-24 sm:!w-24" />
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-3xl font-extrabold md:text-4xl">
             {business.name}
           </h1>
           <p className="mb-1 text-base text-muted sm:text-lg">
-            {business.categories?.name} • {city}, MG
+            {business.categories?.name} em {city}
           </p>
           <Rating {...ratingView(business)} />
         </div>
@@ -436,8 +454,9 @@ export function BusinessProfilePage() {
       <div role="tabpanel">
         {tab === 'overview' && (
           <>
-            <div className="profile-gallery mb-4 grid h-48 grid-cols-[2.3fr_1fr_1fr] gap-3 md:h-64">
-              {pictures.slice(0, 3).map((p, i) => (
+            {pictures.length > 1 ? (
+            <div className="profile-gallery mb-4">
+              {pictures.slice(1, 8).map((p, i) => (
                 <button
                   key={`${p.url}-${i}`}
                   onClick={() => setLightbox(p.url)}
@@ -451,6 +470,7 @@ export function BusinessProfilePage() {
                 </button>
               ))}
             </div>
+            ) : null}
             <div className="grid items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
               <Card className="space-y-4 p-6">
                 <h2 className="text-2xl font-extrabold">Sobre o negócio</h2>

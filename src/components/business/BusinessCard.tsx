@@ -53,11 +53,13 @@ export function BusinessCard({
   source = 'search',
   wide = false,
   city = 'Uberaba',
+  presentation = 'directory',
 }: {
   business: CardBusiness
   source?: string
   city?: string
   wide?: boolean
+  presentation?: 'directory' | 'rail' | 'tile'
 }) {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
@@ -132,6 +134,88 @@ export function BusinessCard({
       source: new URLSearchParams(window.location.search).get('src') || source,
       userId: user?.id,
     })
+  }
+  if (presentation !== 'directory') {
+    const media = (
+      <Link to={href} className={`spot-photo${business.cover_url ? '' : ' spot-photo-empty'}`}>
+        {business.cover_url ? (
+          <Photo
+            src={business.cover_url}
+            alt=""
+            width={presentation === 'rail' ? 640 : 320}
+            height={presentation === 'rail' ? 640 : 180}
+            loading="lazy"
+            decoding="async"
+            className="spot-fill"
+          />
+        ) : (
+          <span className="spot-fallback">
+            {business.logo_url ? (
+              <img src={business.logo_url} alt="" width={40} height={40} className="spot-logo" />
+            ) : (
+              <BrandTile business={business} className="spot-mark" />
+            )}
+          </span>
+        )}
+      </Link>
+    )
+    const copy = (
+      <div className="spot-copy">
+        <Link to={href} className="spot-name">
+          {business.name}
+        </Link>
+        <p className="spot-meta">{business.categories?.name || place}</p>
+        <Rating
+          className="spot-rating"
+          rating={viewed.rating}
+          count={viewed.count}
+          source={viewed.source}
+          compact
+        />
+        {presentation === 'tile' && wa ? (
+          <div className="spot-actions">
+            <WhatsAppPill href={wa} label="WhatsApp" className="text-sm" onClick={trackWhatsApp} />
+          </div>
+        ) : presentation === 'tile' && tel ? (
+          <div className="spot-actions">
+            <CallPill href={tel} className="text-sm" />
+          </div>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    )
+    if (presentation === 'tile') {
+      return (
+        <article className={`spot-card spot-card-tile${business.cover_url ? ' spot-card-photo' : ''}`}>
+          {media}
+          {copy}
+          <FavoriteButton
+            saved={saved}
+            busy={favoriteBusy}
+            onToggle={() => void toggle()}
+            className="spot-save"
+          />
+        </article>
+      )
+    }
+    return (
+      <article className="spot-card spot-card-rail">
+        <div className="relative">
+          {media}
+          <FavoriteButton
+            saved={saved}
+            busy={favoriteBusy}
+            onToggle={() => void toggle()}
+            className="spot-save"
+          />
+        </div>
+        {copy}
+      </article>
+    )
   }
   return (
     <article className={`business-card ${wide ? 'business-card-wide' : ''} ${business.cover_url ? 'business-card-photo' : 'business-card-plain'}`}>

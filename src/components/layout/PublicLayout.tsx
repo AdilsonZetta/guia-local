@@ -104,6 +104,7 @@ export function PublicLayout() {
           <Link to="/" className="flex h-full shrink-0 items-center">
             <BrandMark priority />
           </Link>
+          <span className="app-city">{city}</span>
           <span className="city-pill hidden sm:inline-flex">
             <MapPin size={17} className="text-brand" />
             {city}, {identity.state_code}
@@ -165,7 +166,7 @@ export function PublicLayout() {
             )}
           </div>
           <button
-            className="ml-auto inline-flex h-11 w-11 items-center justify-center md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center md:hidden"
             aria-label={open ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={open}
             onClick={() => setOpen(!open)}

@@ -95,8 +95,9 @@ export function AccountPage() {
   if (loading) return <Spinner />
   return (
     <PageContent
-      title="Minha conta"
-      description="Cuide dos seus dados e escolha como quer receber novidades."
+      className="app-screen"
+      title="Conta"
+      description="Seus dados e como você recebe novidades."
     >
       {error && <Notice error>{error}</Notice>}
       {message && <Notice>{message}</Notice>}

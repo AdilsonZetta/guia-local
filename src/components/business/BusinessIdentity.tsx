@@ -53,11 +53,13 @@ export function Rating({
   count = 0,
   source = 'platform',
   className = '',
+  compact = false,
 }: {
   rating?: number | null
   count?: number | null
   source?: 'platform' | 'google' | 'none'
   className?: string
+  compact?: boolean
 }) {
   const reviews = count ?? 0
   return (
@@ -71,11 +73,13 @@ export function Rating({
             })
           : 'Sem nota'}
       </strong>
-      <span className="text-sm font-normal text-muted">
-        {source === 'google'
-          ? `(${reviews.toLocaleString('pt-BR')} no Google)`
-          : `(${reviews.toLocaleString('pt-BR')} avaliações)`}
-      </span>
+      {compact ? null : (
+        <span className="text-sm font-normal text-muted">
+          {source === 'google'
+            ? `(${reviews.toLocaleString('pt-BR')} no Google)`
+            : `(${reviews.toLocaleString('pt-BR')} avaliações)`}
+        </span>
+      )}
     </span>
   )
 }

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { CardSkeleton } from '@/components/ui/Skeleton'
 import { BusinessCard } from '@/components/business/BusinessCard'
+import { CategoryIcon } from '@/components/CategoryIcon'
 import { SearchBar } from '@/components/SearchBar'
 import { supabase } from '@/lib/supabase'
 import { useInfiniteSentinel } from '@/hooks/useInfiniteSentinel'
@@ -29,6 +30,7 @@ export function SearchPage() {
   const { user, loading: authLoading } = useAuth()
   const [draft, setDraft] = useState(key)
   const logged = useRef('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const catalog = useCatalog()
   const city = useQuery({
     queryKey: ['site-city'],
@@ -135,19 +137,66 @@ export function SearchPage() {
       void results.fetchNextPage()
     },
   )
+  function pickCategory(slug: string) {
+    const next = new URLSearchParams(params)
+    if (slug) next.set('categoria', slug)
+    else next.delete('categoria')
+    setParams(next)
+  }
   return (
-    <div className="site-container space-y-4 py-4 sm:space-y-6 sm:py-6">
+    <div className="app-page">
       <SearchBar
+        variant="app"
         live
         neighborhoods={catalog.data?.neighborhoods || []}
         query={params.get('q') || ''}
         neighborhood={params.get('bairro') || ''}
         onSearch={applySearch}
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[310px_1fr]">
-        <Card className="p-4 sm:p-5">
-          <h2 className="mb-4 text-xl font-extrabold sm:mb-5 sm:text-2xl">Filtrar resultados</h2>
-          <form className="space-y-4" onSubmit={submit}>
+      {(catalog.data?.categories.length ?? 0) > 0 && (
+        <nav aria-label="Categorias">
+          <ul className="app-cats">
+            <li>
+              <button
+                type="button"
+                className={`app-cat${!params.get('categoria') ? ' is-active' : ''}`}
+                onClick={() => pickCategory('')}
+              >
+                <span className="app-cat-icon" aria-hidden="true">
+                  <CategoryIcon name="tag" className="h-6 w-6" />
+                </span>
+                <span>Todas</span>
+              </button>
+            </li>
+            {catalog.data?.categories.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className={`app-cat${params.get('categoria') === item.slug ? ' is-active' : ''}`}
+                  onClick={() => pickCategory(item.slug)}
+                >
+                  <span className="app-cat-icon" aria-hidden="true">
+                    <CategoryIcon name={item.icon} className="h-6 w-6" />
+                  </span>
+                  <span>{item.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <div className="app-search-layout grid items-start gap-6">
+        <Card className="app-filters p-4 sm:p-5">
+          <button
+            type="button"
+            className="app-filters-toggle md:hidden"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            {filtersOpen ? 'Fechar filtros' : 'Filtros'}
+          </button>
+          <h2 className="mb-4 hidden text-xl font-extrabold md:block">Filtros</h2>
+          <form className={`app-filters-body space-y-4 ${filtersOpen ? '' : 'hidden'}`} onSubmit={submit}>
             <Field label="Categoria">
               <Select
                 aria-label="Categoria"
@@ -214,11 +263,11 @@ export function SearchPage() {
             >
               Limpar filtros
             </Button>
+            <Link to="/indicar" className="mt-2 block rounded-xl bg-brand-soft p-4">
+              <strong>Não encontrou?</strong>
+              <span className="block text-muted">Indique uma empresa</span>
+            </Link>
           </form>
-          <Link to="/indicar" className="mt-6 block rounded-xl bg-brand-soft p-4">
-            <strong>Não encontrou?</strong>
-            <span className="block text-muted">Indique uma empresa →</span>
-          </Link>
         </Card>
         <div className="space-y-4">
           {results.isLoading ? (
@@ -230,13 +279,13 @@ export function SearchPage() {
             />
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="app-results-head flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h1 className="break-words text-3xl font-extrabold md:text-4xl">
+                  <h1 className="break-words">
                     {params.get('q') || category?.name || 'Empresas e serviços'} em {cityName}
                   </h1>
-                  <p className="mt-1 text-base text-muted sm:text-xl">
-                    {total.toLocaleString('pt-BR')} opções para você conhecer
+                  <p>
+                    {total.toLocaleString('pt-BR')} {total === 1 ? 'opção' : 'opções'}
                   </p>
                 </div>
                 <label className="flex w-full min-w-0 items-center gap-2 text-sm text-muted sm:w-auto sm:shrink-0 sm:gap-3">
@@ -257,11 +306,17 @@ export function SearchPage() {
                   </Select>
                 </label>
               </div>
-              <div className={`grid gap-4 xl:grid-cols-2 ${results.isFetching && !results.isFetchingNextPage ? 'opacity-70' : ''}`}>
+              <ul className={`app-grid ${results.isFetching && !results.isFetchingNextPage ? 'opacity-70' : ''}`}>
                 {rows.map((business) => (
-                  <BusinessCard key={business.id} business={business} city={cityName} />
+                  <li key={business.id}>
+                    <BusinessCard
+                      business={business}
+                      city={cityName}
+                      presentation="tile"
+                    />
+                  </li>
                 ))}
-              </div>
+              </ul>
               {!rows.length && (
                 <EmptyState title="Nenhuma empresa encontrada">
                   Tente outro termo ou amplie os filtros para descobrir mais opções.{' '}

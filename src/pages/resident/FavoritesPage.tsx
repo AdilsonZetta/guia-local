@@ -88,8 +88,9 @@ export function FavoritesPage() {
   }
   return (
     <PageContent
-      title="Meus favoritos"
-      description="Seus negócios preferidos, sempre por perto. Perfis indisponíveis não aparecem nesta lista."
+      className="app-screen"
+      title="Favoritos"
+      description="Negócios que você salvou. Perfis indisponíveis não aparecem nesta lista."
     >
       {error && <Notice error>{error}</Notice>}
       {favorites.isLoading ? (
@@ -97,22 +98,24 @@ export function FavoritesPage() {
       ) : favorites.isError ? (
         <LoadError message={friendlyError(favorites.error)} retry={() => void favorites.refetch()} />
       ) : rows.length ? (
-        <div className="space-y-5">
-          {rows.map((business) => (
-            <div key={business.id}>
-              <BusinessCard business={business} source="favorites" wide />
-              <div className="mt-1 text-right">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={Boolean(busy)}
-                  onClick={() => void remove(business.id)}
-                >
-                  {busy === business.id ? 'Removendo…' : 'Remover dos favoritos'}
-                </Button>
-              </div>
-            </div>
-          ))}
+        <div className="space-y-4">
+          <ul className="app-grid">
+            {rows.map((business) => (
+              <li key={business.id}>
+                <BusinessCard business={business} source="favorites" presentation="tile" />
+                <div className="mt-1 text-right">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={Boolean(busy)}
+                    onClick={() => void remove(business.id)}
+                  >
+                    {busy === business.id ? 'Removendo…' : 'Remover'}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
           {favorites.hasNextPage && (
             <Button
               variant="outline"

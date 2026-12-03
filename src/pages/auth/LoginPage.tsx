@@ -184,7 +184,7 @@ export function LoginPage() {
         <p className="mt-5 text-xl text-muted">
           Encontre quem resolve, perto de você.
         </p>
-        <div className="mt-10 space-y-6">
+        <div className="login-points space-y-6">
           {[
             'Descubra empresas e profissionais da sua região.',
             'Salve seus favoritos e fale diretamente com os negócios.',
