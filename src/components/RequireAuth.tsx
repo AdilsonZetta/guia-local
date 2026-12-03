@@ -19,7 +19,7 @@ export function RequireAuth({
     return (
       <div className="mx-auto max-w-lg p-8 text-center">
         <h1 className="text-xl font-bold">Conta suspensa</h1>
-        <p className="mt-2 text-muted">{profile.suspension_reason || 'Entre em contato com o suporte do Guia Local.'}</p>
+        <p className="mt-2 text-muted">{profile.suspension_reason || 'Entre em contato com o suporte do Uixi.'}</p>
       </div>
     )
   }

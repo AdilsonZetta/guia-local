@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Mail, MapPin } from 'lucide-react'
+import { Mail } from 'lucide-react'
+import { BrandMark } from '@/components/BrandMark'
 import { supabase } from '@/lib/supabase'
 import { BASE_PATH } from '@/lib/utils'
 import { useAuth } from '@/context/AuthProvider'
@@ -167,14 +168,14 @@ export function LoginPage() {
         <Notice error>
           Conta suspensa.{' '}
           {profile.suspension_reason ||
-            'Entre em contato com a equipe do Guia Local.'}
+            'Entre em contato com a equipe do Uixi.'}
         </Notice>
       </div>
     )
   return (
     <div className="login-stage site-container grid items-stretch gap-4 py-4 sm:gap-8 sm:py-10 lg:grid-cols-2">
       <section className="login-story relative overflow-hidden p-5 sm:p-8 md:p-12">
-        <MapPin aria-hidden="true" className="mb-4 h-8 w-8 text-brand sm:mb-8 sm:h-14 sm:w-14" />
+        <BrandMark className="brand-mark-login" />
         <h2 className="text-4xl font-extrabold md:text-5xl">
           Sua cidade tem boas indicações.
         </h2>
@@ -196,7 +197,7 @@ export function LoginPage() {
       </section>
       <Card className="login-card space-y-6 p-6 md:p-8">
         <div className="text-center">
-          <MapPin className="mx-auto mb-3 h-9 w-9 text-brand" />
+          <BrandMark className="brand-mark-login-card" />
           <h1 className="text-2xl font-extrabold">
             {user && registerBusiness
               ? 'Cadastre sua empresa'
@@ -447,7 +448,7 @@ export function LoginPage() {
               </button>
             )}
             <p className="text-center text-xs text-muted">
-              Ao continuar, você concorda em usar o Guia Local com respeito à
+              Ao continuar, você concorda em usar o Uixi com respeito à
               comunidade e à privacidade das outras pessoas.
             </p>
           </>
@@ -456,7 +457,7 @@ export function LoginPage() {
           to="/"
           className="block text-center text-sm font-semibold text-brand"
         >
-          Voltar ao Guia Local
+          Voltar ao Uixi
         </Link>
       </Card>
     </div>

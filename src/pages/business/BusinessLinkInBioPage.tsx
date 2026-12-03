@@ -7,14 +7,14 @@ import {
   Plus,
   Home,
   Star,
-  MapPin,
   Link2,
 } from 'lucide-react'
+import { BrandMark } from '@/components/BrandMark'
 import { useAuth } from '@/context/AuthProvider'
 import { useResource, safeExternalUrl, isWhatsAppUrl } from '@/lib/public-data'
 import { supabase } from '@/lib/supabase'
 import type { Tables } from '@/lib/database.types'
-import { slugify, isReceivingNow } from '@/lib/utils'
+import { cn, slugify, isReceivingNow } from '@/lib/utils'
 import { PageContent, Notice } from '@/components/PageContent'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -507,9 +507,13 @@ function LinkForm({
                 ))}
             </div>
             <p className="my-5 text-xs underline">Ver perfil completo</p>
-            <p className="flex items-center justify-center gap-2 pt-4 text-sm font-bold">
-              <MapPin size={24} className="text-brand" />
-              Guia Local
+            <p
+              className={cn(
+                'flex items-center justify-center pt-4',
+                form.theme === 'dark' && 'brand-plate mx-auto',
+              )}
+            >
+              <BrandMark className="brand-mark-bio" />
             </p>
           </div>
         </Card>

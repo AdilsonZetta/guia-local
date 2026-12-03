@@ -102,7 +102,7 @@ export function BusinessCard({
       return
     }
     if (profile?.status === 'suspended') {
-      setError('Conta suspensa. Entre em contato com a equipe do Guia Local.')
+      setError('Conta suspensa. Entre em contato com a equipe do Uixi.')
       return
     }
     setBusy(true)

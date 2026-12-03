@@ -240,7 +240,7 @@ function Settings() {
           onClose={() => setConfirm(false)}
         >
           <p className="mb-5">
-            Seu pedido será encaminhado à equipe do Guia Local.
+            Seu pedido será encaminhado à equipe do Uixi.
           </p>
           <Button
             variant="danger"

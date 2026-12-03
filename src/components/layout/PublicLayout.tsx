@@ -16,6 +16,8 @@ import { supabase } from '@/lib/supabase'
 import { NotificationBell } from './ManagementTools'
 import { MeshBackground } from './MeshBackground'
 import { applySeo } from '@/lib/seo'
+import { SITE_NAME } from '@/lib/brand'
+import { BrandMark } from '@/components/BrandMark'
 import { RouteFallback } from '@/components/ui/Skeleton'
 const links = [
   { to: '/busca', label: 'Explorar', icon: Search },
@@ -27,7 +29,10 @@ export function PublicLayout() {
   const [open, setOpen] = useState(false)
   const [account, setAccount] = useState(false)
   const [city, setCity] = useState('Uberaba')
-  const [identity,setIdentity]=useState({site_name:'Guia Local',site_description:'',logo_url:null as string|null,state_code:'MG'})
+  const [identity, setIdentity] = useState({
+    site_description: '',
+    state_code: 'MG',
+  })
   const location = useLocation()
   const [year] = useState(() => new Date().getFullYear())
   useEffect(() => {
@@ -37,12 +42,24 @@ export function PublicLayout() {
   useEffect(() => {
     void supabase
       .from('site_settings')
-      .select('city_name,site_name,site_description,logo_url,state_code')
+      .select('city_name,site_description,state_code')
       .eq('id', 1)
       .maybeSingle()
       .then(({ data }) => {
         if (data?.city_name) setCity(data.city_name)
-        if(data){setIdentity(data);applySeo({title:data.site_name,description:data.site_description || 'Encontre empresas e prestadores de confiança em Uberaba, MG.',url:window.location.origin+window.location.pathname})}
+        if (data) {
+          setIdentity({
+            site_description: data.site_description ?? '',
+            state_code: data.state_code || 'MG',
+          })
+          applySeo({
+            title: SITE_NAME,
+            description:
+              data.site_description ||
+              'Encontre empresas e prestadores de confiança em Uberaba, MG.',
+            url: window.location.origin + window.location.pathname,
+          })
+        }
       })
   }, [])
   const name =
@@ -61,12 +78,8 @@ export function PublicLayout() {
       </a>
       <header className="public-header">
         <div className="site-container flex h-14 items-center gap-3 sm:h-16 sm:gap-6">
-          <Link
-            to="/"
-            className="flex shrink-0 items-center gap-1.5 text-[17px] font-extrabold leading-none tracking-tight sm:gap-2 sm:text-2xl"
-          >
-            {identity.logo_url ? <img src={identity.logo_url} alt="" className="h-6 w-6 object-contain sm:h-9 sm:w-9"/> : <MapPin aria-hidden="true" className="brand-pin h-6 w-6 fill-ink text-ink sm:h-9 sm:w-9" strokeWidth={1.5}/>}
-            <span>{identity.site_name}</span>
+          <Link to="/" className="flex h-full shrink-0 items-center">
+            <BrandMark priority />
           </Link>
           <span className="city-pill hidden sm:inline-flex">
             <MapPin size={17} className="text-brand" />
@@ -167,7 +180,7 @@ export function PublicLayout() {
       </main>
       <footer className="site-container flex flex-wrap justify-between gap-3 py-5 text-xs text-muted">
         <span>
-          © {year} {identity.site_name} · {city}, {identity.state_code}
+          © {year} {SITE_NAME} · {city}, {identity.state_code}
         </span>
         {identity.site_description && <span>{identity.site_description}</span>}
         <Link to="/indicar">Ajude a conectar sua cidade · Indicar empresa</Link>

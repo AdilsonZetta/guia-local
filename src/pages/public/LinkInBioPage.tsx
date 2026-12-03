@@ -1,7 +1,9 @@
 import { MeshBackground } from '@/components/layout/MeshBackground'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { Link, useParams } from 'react-router-dom'
-import { MapPin, Share2, ChevronRight } from 'lucide-react'
+import { Share2, ChevronRight } from 'lucide-react'
+import { BrandMark } from '@/components/BrandMark'
+import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
 import { isWhatsAppUrl, publicBusiness, safeExternalUrl } from '@/lib/public-data'
 import { useQueryResource } from '@/lib/queries'
@@ -87,7 +89,7 @@ export function LinkInBioPage() {
       <div className="mx-auto max-w-md p-6">
         <EmptyState title="Página indisponível">
           <Link to="/" className="text-brand">
-            Conhecer o Guia Local
+            Conhecer o Uixi
           </Link>
         </EmptyState>
       </div>
@@ -198,9 +200,12 @@ export function LinkInBioPage() {
         </Link>
         <Link
           to="/"
-          className="mt-12 flex items-center justify-center gap-2 text-2xl font-extrabold"
+          className={cn(
+            'mt-12 inline-flex items-center justify-center',
+            link.theme === 'dark' && 'brand-plate',
+          )}
         >
-          <MapPin size={32} className="fill-current" /> Guia Local
+          <BrandMark className="brand-mark-bio" />
         </Link>
       </div>
     </main>

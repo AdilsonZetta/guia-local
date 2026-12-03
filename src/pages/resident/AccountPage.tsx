@@ -194,7 +194,7 @@ export function AccountPage() {
                     checked={marketing}
                     onChange={(e) => setMarketing(e.target.checked)}
                   />
-                  Novidades e dicas do Guia Local
+                  Novidades e dicas do Uixi
                 </label>
                 <label className="flex items-center gap-3 text-sm">
                   <input
@@ -266,7 +266,7 @@ export function AccountPage() {
         >
           <p className="text-muted">
             Ao confirmar, seu pedido será registrado para análise pela equipe do
-            Guia Local.
+            Uixi.
           </p>
           {error && (
             <div className="mt-4">
