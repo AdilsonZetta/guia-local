@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { BUSINESS_PAGE_SIZE, searchBusinesses } from '@/lib/business-search'
 import { useCatalog } from '@/lib/queries'
 import { logSearch } from '@/lib/analytics'
@@ -27,7 +27,7 @@ export function SearchPage() {
   const key = params.toString()
   const { user, loading: authLoading } = useAuth()
   const logged = useRef('')
-  const [sheet, setSheet] = useState(false)
+  const [sheet, setSheet] = useState<'filtros' | 'ordem' | null>(null)
   const catalog = useCatalog()
   const city = useQuery({
     queryKey: ['site-city'],
@@ -122,9 +122,9 @@ export function SearchPage() {
     else next.delete(name)
     setParams(next)
   }
-  const activeFilters = [params.get('bairro'), params.get('nota'), params.get('casa'), params.get('pedidos')].filter(
-    Boolean,
-  ).length
+  const activeFilters = [params.get('bairro'), params.get('nota'), params.get('casa')].filter(Boolean).length
+  const sort = params.get('ordem') || ''
+  const sortLabel = sort === 'nota' ? 'Melhor avaliados' : sort === 'recentes' ? 'Mais recentes' : 'Relevância'
 
   return (
     <div className="app-page home-screen search-screen">
@@ -157,31 +157,27 @@ export function SearchPage() {
           )
         })}
       </nav>
-      <div className="search-tools">
-        <button type="button" className="event-chip" aria-expanded={sheet} onClick={() => setSheet(true)}>
+      <div className="search-tools" role="toolbar" aria-label="Filtros e ordenação">
+        <button
+          type="button"
+          className="search-chip"
+          aria-expanded={sheet === 'filtros'}
+          aria-pressed={activeFilters > 0}
+          onClick={() => setSheet('filtros')}
+        >
           <SlidersHorizontal aria-hidden="true" size={16} />
-          Filtros{activeFilters ? ` (${activeFilters})` : ''}
+          Filtros{activeFilters ? ` ${activeFilters}` : ''}
         </button>
         <button
           type="button"
-          className="event-chip"
-          aria-pressed={params.get('pedidos') === '1'}
-          onClick={() => setParam('pedidos', params.get('pedidos') === '1' ? '' : '1')}
+          className="search-chip"
+          aria-expanded={sheet === 'ordem'}
+          aria-pressed={sort !== ''}
+          onClick={() => setSheet('ordem')}
         >
-          Aberto agora
+          {sortLabel}
+          <ChevronDown aria-hidden="true" size={16} />
         </button>
-        <label className="search-sort">
-          <span>Ordenar</span>
-          <Select
-            aria-label="Ordenar por"
-            value={params.get('ordem') || ''}
-            onChange={(event) => setParam('ordem', event.target.value)}
-          >
-            <option value="">Relevância</option>
-            <option value="nota">Melhor avaliados</option>
-            <option value="recentes">Mais recentes</option>
-          </Select>
-        </label>
       </div>
       <div className="search-results">
         {results.isLoading ? <p className="home-status">Carregando empresas…</p> : null}
@@ -218,14 +214,38 @@ export function SearchPage() {
       </div>
       {sheet ? (
         <div className="filter-layer">
-          <button type="button" className="filter-backdrop" aria-label="Fechar filtros" onClick={() => setSheet(false)} />
+          <button type="button" className="filter-backdrop" aria-label="Fechar" onClick={() => setSheet(null)} />
           <div className="filter-sheet" role="dialog" aria-labelledby="filtros-titulo">
             <div className="filter-sheet-head">
-              <h2 id="filtros-titulo">Filtros</h2>
-              <button type="button" onClick={() => setSheet(false)}>
+              <h2 id="filtros-titulo">{sheet === 'ordem' ? 'Ordenar' : 'Filtros'}</h2>
+              <button type="button" onClick={() => setSheet(null)}>
                 Fechar
               </button>
             </div>
+            {sheet === 'ordem' ? (
+              <div className="sort-options">
+                {[
+                  ['', 'Relevância'],
+                  ['nota', 'Melhor avaliados'],
+                  ['recentes', 'Mais recentes'],
+                ].map(([value, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="search-chip"
+                    aria-pressed={sort === value}
+                    onClick={() => {
+                      setParam('ordem', value)
+                      setSheet(null)
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {sheet === 'filtros' ? (
+              <>
             <label className="filter-field">
               Bairro
               <NeighborhoodSelect
@@ -260,12 +280,18 @@ export function SearchPage() {
               type="button"
               className="home-indicar"
               onClick={() => {
-                setParams({})
-                setSheet(false)
+                const next = new URLSearchParams(params)
+                next.delete('bairro')
+                next.delete('nota')
+                next.delete('casa')
+                setParams(next)
+                setSheet(null)
               }}
             >
               Limpar filtros
             </button>
+              </>
+            ) : null}
           </div>
         </div>
       ) : null}
