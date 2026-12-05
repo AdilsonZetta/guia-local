@@ -302,8 +302,98 @@ button.app-cat {
   color: #fffffb;
 }
 .app-hero-copy .spot-rating strong,
-.app-hero-copy .spot-rating span {
+.app-hero-copy .spot-rating span,
+.app-hero-reviews {
   color: #fffffb;
+}
+.app-hero-reviews {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.app-hero-slides {
+  position: absolute;
+  inset: 0;
+}
+.app-hero-slides a {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.app-hero-slides a.is-active {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-hero-slides a {
+    transition: opacity 280ms ease;
+  }
+}
+.app-hero-dots {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+}
+.app-hero-dots button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.app-hero-dots button::after {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 10px auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 251, 0.7);
+}
+.app-hero-dots button[aria-current='true']::after {
+  width: 16px;
+  margin-left: 6px;
+  background: #fffffb;
+}
+.app-hero-dots button:focus-visible {
+  outline: 2px solid #fffffb;
+  outline-offset: 1px;
+}
+.home-rail-card .spot-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+.home-rail-card .spot-photo,
+.home-rail-card .spot-photo-empty {
+  width: 140px;
+  height: 140px;
+  aspect-ratio: 1 / 1;
+}
+.home-rail-card .spot-photo img,
+.home-rail-card .spot-fill {
+  object-fit: cover;
+}
+.home-rail-card .spot-save {
+  top: 8px;
+  right: 8px;
+}
+.home-rail-card .spot-name {
+  display: -webkit-box;
+  min-height: 2.6em;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.3;
+  white-space: normal;
+}
+.home-rail-card .spot-meta {
+  overflow: hidden;
+  height: 1.35em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .app-hero-plain {
   background: #fff;
