@@ -1,3 +1,4 @@
+import { hasRealBusinessName } from './business-name'
 import { supabase } from './supabase'
 import type { BusinessStatus, Database, Json, Tables } from './database.types'
 import { catalog } from './public-data'
@@ -70,6 +71,7 @@ function num(value: unknown) {
 function parseListed(value: unknown): ListedBusiness | null {
   const row = asRecord(value)
   if (!row || typeof row.id !== 'string' || typeof row.name !== 'string') return null
+  if (!hasRealBusinessName(row.name)) return null
   const categories = asRecord(row.categories)
   const neighborhoods = asRecord(row.neighborhoods)
   const stats = asRecord(row.business_stats)
@@ -162,7 +164,9 @@ async function searchBusinessesFallback(
   const limit = Math.min(Math.max(params.limit ?? BUSINESS_PAGE_SIZE, 1), 100)
   const offset = Math.max(params.offset ?? 0, 0)
   let query = supabase.from('businesses').select('*', { count: 'estimated' })
-  if (!params.includeInactive) query = query.eq('status', 'active').eq('is_paused', false)
+  if (!params.includeInactive) {
+    query = query.eq('status', 'active').eq('is_paused', false).not('name', 'match', '^.{0,1}$')
+  }
   if (params.status) query = query.eq('status', params.status as BusinessStatus)
   if (params.ids?.length) query = query.in('id', params.ids)
   if (params.homeService) query = query.eq('home_service', true)

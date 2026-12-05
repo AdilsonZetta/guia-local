@@ -152,6 +152,16 @@ const ResidentShell = lazy(() =>
     default: module.ResidentShell,
   })),
 )
+const EventsPage = lazy(() =>
+  import('@/pages/public/EventsPage').then((module) => ({
+    default: module.EventsPage,
+  })),
+)
+const EventDetailPage = lazy(() =>
+  import('@/pages/public/EventDetailPage').then((module) => ({
+    default: module.EventDetailPage,
+  })),
+)
 const NewsListPage = lazy(() =>
   import('@/pages/public/NewsListPage').then((module) => ({
     default: module.NewsListPage,
@@ -174,6 +184,11 @@ const DevNewsArticlePreview = import.meta.env.DEV
       })),
     )
   : null
+const FixmateApp = lazy(() =>
+  import('@/pages/preview/fixmate/FixmateApp').then((module) => ({
+    default: module.FixmateApp,
+  })),
+)
 const DevAdminNewsPreview = import.meta.env.DEV
   ? lazy(() =>
       import('@/pages/dev/DevAdminNewsPreview').then((module) => ({
@@ -201,10 +216,13 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/busca" element={<SearchPage />} />
+            <Route path="/buscar" element={<SearchPage />} />
             <Route path="/empresa/:slug" element={<BusinessProfilePage />} />
             <Route path="/empresa/:slug/avaliar" element={<WriteReviewPage />} />
             <Route path="/empresa/:slug/avaliar/enviada" element={<ReviewSuccessPage />} />
             <Route path="/indicar" element={<SuggestPage />} />
+            <Route path="/eventos" element={<EventsPage />} />
+            <Route path="/eventos/:slug" element={<EventDetailPage />} />
             <Route path="/noticia" element={<NewsListPage />} />
             {DevNewsArticlePreview ? (
               <Route path="/noticia/exemplo-visual" element={<DevNewsArticlePreview />} />
@@ -269,6 +287,14 @@ export default function App() {
             <Route path="divulgacao" element={<BusinessPromoPage />} />
             <Route path="configuracoes" element={<BusinessSettingsPage />} />
           </Route>
+          <Route
+            path="/preview/fixmate/*"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <FixmateApp />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
