@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { NewsListen } from '@/components/news/NewsListen'
 import { formatNewsDate, sourceCountLabel, type NewsArticle, type NewsSource } from '@/lib/news'
 
 function renderInline(text: string) {
@@ -93,7 +92,7 @@ export function NewsStory({
   article: Pick<
     NewsArticle,
     'title' | 'summary' | 'body' | 'reading_minutes' | 'sources' | 'published_at' | 'created_at'
-  > & { category?: string }
+  >
   banner?: ReactNode
   back?: boolean
 }) {
@@ -106,7 +105,6 @@ export function NewsStory({
           Notícia
         </Link>
       ) : null}
-      {article.category ? <p className="news-chip">{article.category}</p> : null}
       {when ? <p className="news-date">{when}</p> : null}
       <h1>{article.title}</h1>
       <p className="news-standfirst">{article.summary}</p>
@@ -114,12 +112,6 @@ export function NewsStory({
         <span>{article.reading_minutes} min de leitura</span>
         <span>{sourceCountLabel(article.sources.length)}</span>
       </p>
-      <NewsListen title={article.title} summary={article.summary} body={article.body} />
-      {article.sources[0] ? (
-        <p className="news-credit">
-          Fonte: <a href={article.sources[0].url}>{article.sources[0].outlet}</a>
-        </p>
-      ) : null}
       <NewsBody markdown={article.body} />
       <NewsSources sources={article.sources} />
     </article>

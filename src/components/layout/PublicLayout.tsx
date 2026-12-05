@@ -1,4 +1,4 @@
-import { CalendarDays, Heart, Home, LogIn, MapPin, Newspaper, Search, UserRound } from 'lucide-react'
+import { Heart, Home, Newspaper, Search, Star, UserRound } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
@@ -12,30 +12,25 @@ import { SITE_NAME } from '@/lib/brand'
 import { BrandMark } from '@/components/BrandMark'
 import { RouteFallback } from '@/components/ui/Skeleton'
 
-const guestTabs = [
-  { label: 'Início', icon: Home, to: '/' },
-  { label: 'Buscar', icon: Search, to: '/busca' },
-  { label: 'Eventos', icon: CalendarDays, to: '/eventos' },
-  { label: 'Notícias', icon: Newspaper, to: '/noticia' },
-  { label: 'Entrar', icon: LogIn, to: '/entrar' },
+const mobileTabs = [
+  { label: 'Início', icon: Home, to: '/', requiresAuth: false },
+  { label: 'Buscar', icon: Search, to: '/busca', requiresAuth: false },
+  { label: 'Notícia', icon: Newspaper, to: '/noticia', requiresAuth: false },
+  { label: 'Favoritos', icon: Heart, to: '/morador/favoritos', requiresAuth: true },
+  { label: 'Avaliações', icon: Star, to: '/morador/avaliacoes', requiresAuth: true },
+  { label: 'Conta', icon: UserRound, to: '/morador/conta', requiresAuth: true },
 ]
 
-const memberTabs = [
-  { label: 'Início', icon: Home, to: '/' },
-  { label: 'Buscar', icon: Search, to: '/busca' },
-  { label: 'Eventos', icon: CalendarDays, to: '/eventos' },
-  { label: 'Notícias', icon: Newspaper, to: '/noticia' },
-  { label: 'Favoritos', icon: Heart, to: '/morador/favoritos' },
-  { label: 'Conta', icon: UserRound, to: '/morador/conta' },
-]
+function tabHref(to: string, requiresAuth: boolean | undefined, loggedIn: boolean) {
+  if (!requiresAuth || loggedIn) return to
+  return `/entrar?next=${encodeURIComponent(to)}`
+}
 
-function tabActive(pathname: string, to: string) {
+function tabActive(pathname: string, search: string, to: string) {
   if (to === '/') return pathname === '/'
-  if (to === '/entrar') return pathname === '/entrar'
-  if (to === '/morador/conta') {
-    return pathname.startsWith('/morador') && !pathname.startsWith('/morador/favoritos')
-  }
-  return pathname === to || pathname.startsWith(`${to}/`)
+  if (pathname === to || pathname.startsWith(`${to}/`)) return true
+  if (pathname !== '/entrar') return false
+  return new URLSearchParams(search).get('next') === to
 }
 
 export function PublicLayout() {
@@ -84,12 +79,6 @@ export function PublicLayout() {
           <Link to="/" className="public-brandlink" aria-label="Uixi, página inicial">
             <BrandMark priority />
           </Link>
-          <p className="loc-pill">
-            <MapPin aria-hidden="true" size={16} />
-            <span>
-              {city}, {identity.state_code}
-            </span>
-          </p>
         </div>
       </header>
       <main id="conteudo" className="min-w-0 flex-1 pb-4">
@@ -97,12 +86,12 @@ export function PublicLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <footer className="site-foot">
+      <footer className="site-container flex flex-wrap justify-between gap-3 py-5 text-xs text-muted">
         <span>
           © {year} {SITE_NAME} · {city}, {identity.state_code}
         </span>
         {identity.site_description ? <span>{identity.site_description}</span> : null}
-        <span className="site-foot-links">
+        <span className="flex flex-wrap gap-x-4 gap-y-2">
           <Link to="/indicar">Indicar empresa</Link>
           <Link to="/entrar?tipo=empresa">Cadastrar negócio</Link>
         </span>
@@ -114,12 +103,12 @@ export function PublicLayout() {
         aria-hidden={keyboard || undefined}
         {...(keyboard ? { inert: true } : {})}
       >
-        {(user ? memberTabs : guestTabs).map((tab) => {
-          const active = tabActive(location.pathname, tab.to)
+        {mobileTabs.map((tab) => {
+          const active = tabActive(location.pathname, location.search, tab.to)
           return (
             <Link
               key={tab.to}
-              to={tab.to}
+              to={tabHref(tab.to, tab.requiresAuth, Boolean(user))}
               className="mobile-tab"
               aria-current={active ? 'page' : undefined}
             >
