@@ -35,7 +35,7 @@ export function HomeCategories({ categories }: { categories: Category[] }) {
 
   return (
     <nav className="home-categories" aria-label="Categorias">
-      <ul id="home-categories" className="app-cats app-cats-grid">
+      <ul id="home-categories" className="home-cat-grid">
         {windowed.visible.map((category) => (
           <li key={category.id}>
             <Link to={`/busca?categoria=${category.slug}`} className="app-cat">

@@ -874,10 +874,25 @@ button.app-cat {
   display: grid;
   gap: 12px;
 }
-.app-cats-grid {
-  flex-wrap: wrap;
+.home-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
   overflow: visible;
-  scroll-snap-type: none;
+  list-style: none;
+}
+.home-cat-grid > li {
+  min-width: 0;
+}
+.home-cat-grid .app-cat {
+  width: 100%;
+  max-width: none;
+  flex: initial;
+  scroll-snap-align: none;
 }
 .app-cat-more {
   display: flex;
@@ -923,7 +938,7 @@ button.app-cat {
     border-color: #b84308;
     background: #fff4ec;
   }
-  .app-cats-grid .app-cat:hover .app-cat-icon,
+  .home-cat-grid .app-cat:hover .app-cat-icon,
   .app-bairro:hover {
     border-color: #b84308;
   }
@@ -1037,6 +1052,9 @@ button.app-cat {
   border-left-color: #e95f0c;
 }
 @media (min-width: 768px) {
+  .home-cat-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
   .app-actions {
     grid-template-columns: 1fr 1fr;
   }
