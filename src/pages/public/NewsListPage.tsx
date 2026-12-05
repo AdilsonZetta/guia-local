@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { EmptyState, LoadError } from '@/components/PageContent'
-import { formatNewsDate, loadPublishedNews, sourceCountLabel } from '@/lib/news'
+import { ChevronRight } from 'lucide-react'
+import { NewsThumb } from '@/components/news/NewsThumb'
+import { formatNewsShort, loadPublishedNews } from '@/lib/news'
 import { applySeo } from '@/lib/seo'
 
 export function NewsListPage() {
@@ -36,26 +38,27 @@ export function NewsListPage() {
         </EmptyState>
       ) : null}
       {news.data && news.data.length > 0 ? (
-        <div className="news-feed">
+        <ul className="city-rows news-feed">
           {news.data.map((article) => {
-            const when = formatNewsDate(article.published_at || article.created_at)
+            const stamp = article.published_at || article.created_at
             return (
-              <Link key={article.id} to={`/noticia/${article.slug}`} className="news-item">
-                <p className="news-item-kicker">
-                  {article.category ? <span className="news-chip">{article.category}</span> : null}
-                  {when ? <span className="news-date">{when}</span> : null}
-                </p>
-                <h2>{article.title}</h2>
-                <p className="news-summary">{article.summary}</p>
-                <p className="news-meta">
-                  <span>{article.reading_minutes} min de leitura</span>
-                  {article.sources[0] ? <span>Fonte: {article.sources[0].outlet}</span> : null}
-                  <span>{sourceCountLabel(article.sources.length)}</span>
-                </p>
-              </Link>
+              <li key={article.id}>
+                <Link to={`/noticia/${article.slug}`} className="city-row">
+                  <NewsThumb category={article.category} />
+                  <span className="city-row-copy">
+                    <strong>{article.title}</strong>
+                    <span>
+                      {article.category ? `${article.category} · ` : ''}
+                      {stamp ? formatNewsShort(stamp) : ''}
+                      {` · ${article.reading_minutes} min`}
+                    </span>
+                  </span>
+                  <ChevronRight aria-hidden="true" size={18} />
+                </Link>
+              </li>
             )
           })}
-        </div>
+        </ul>
       ) : null}
     </div>
   )
