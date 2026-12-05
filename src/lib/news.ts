@@ -63,13 +63,42 @@ export function newsError(error: { message?: string } | null) {
   return new Error('Não foi possível concluir. Tente novamente.')
 }
 
+function mapNewsList(
+  rows:
+    | Pick<
+        Tables<'news_feed'>,
+        | 'id'
+        | 'title'
+        | 'slug'
+        | 'summary'
+        | 'reading_minutes'
+        | 'sources'
+        | 'published_at'
+        | 'created_at'
+      >[]
+    | null,
+): NewsListItem[] {
+  return (rows ?? []).map((row) => ({ ...row, sources: asSources(row.sources) }))
+}
+
 export async function loadPublishedNews(): Promise<NewsListItem[]> {
   const { data, error } = await supabase
     .from('news_feed')
     .select(LIST_COLUMNS)
     .order('published_at', { ascending: false })
   if (error) throw newsError(error)
-  return (data ?? []).map((row) => ({ ...row, sources: asSources(row.sources) }))
+  return mapNewsList(data)
+}
+
+export async function loadLatestNews(limit = 3): Promise<NewsListItem[]> {
+  const size = Math.min(Math.max(limit, 1), 12)
+  const { data, error } = await supabase
+    .from('news_feed')
+    .select(LIST_COLUMNS)
+    .order('published_at', { ascending: false })
+    .limit(size)
+  if (error) throw newsError(error)
+  return mapNewsList(data)
 }
 
 export async function loadPublishedArticle(slug: string): Promise<NewsArticle | null> {
