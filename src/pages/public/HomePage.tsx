@@ -5,9 +5,8 @@ import { splitHomePins } from '@/lib/home-feed'
 import { loadHomePins } from '@/lib/home-pins'
 import { useCatalog } from '@/lib/queries'
 import { supabase } from '@/lib/supabase'
-import { Photo } from '@/components/Photo'
-import { Rating, ratingView } from '@/components/business/BusinessIdentity'
 import { SearchBar } from '@/components/SearchBar'
+import { HomeFeatured } from '@/components/home/HomeFeatured'
 import { EmptyState, LoadError } from '@/components/PageContent'
 import { HomeCategories } from '@/components/home/HomeCategories'
 import { HomeNeighborhoods } from '@/components/home/HomeNeighborhoods'
@@ -43,7 +42,6 @@ export function HomePage() {
   const city = settings.data || 'Uberaba'
   const featured = splitHomePins(pins.data ?? []).hero
   const businessCount = home.data?.business_count ?? 0
-  const viewed = featured ? ratingView(featured) : null
 
   return (
     <div className="app-page">
@@ -67,37 +65,7 @@ export function HomePage() {
           retry={() => void home.refetch()}
         />
       ) : featured ? (
-        <Link
-          to={`/empresa/${featured.slug}`}
-          className={featured.cover_url ? 'app-hero-card' : 'app-hero-card app-hero-plain'}
-        >
-          {featured.cover_url ? (
-            <Photo
-              src={featured.cover_url}
-              alt=""
-              width={1200}
-              height={720}
-              fetchPriority="high"
-              decoding="async"
-              className="app-hero-photo"
-            />
-          ) : null}
-          <span className={featured.cover_url ? 'app-hero-copy' : 'app-hero-fallback'}>
-            {featured.categories?.name ? (
-              <span className="app-hero-kicker">{featured.categories.name}</span>
-            ) : null}
-            <h2>{featured.name}</h2>
-            {viewed ? (
-              <Rating
-                className="spot-rating"
-                rating={viewed.rating}
-                count={viewed.count}
-                source={viewed.source}
-                compact
-              />
-            ) : null}
-          </span>
-        </Link>
+        <HomeFeatured business={featured} />
       ) : pins.isLoading || home.isLoading ? (
         <div className="app-hero-fallback" aria-hidden="true">
           <h2>Negócios de {city}</h2>
