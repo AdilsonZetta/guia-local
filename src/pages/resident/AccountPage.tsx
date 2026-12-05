@@ -134,9 +134,6 @@ export function AccountPage() {
               <NotificationBell />
             </div>
             <div className="mb-6 flex flex-wrap gap-3">
-              <Link className="btn-outline" to="/morador/avaliacoes">
-                Minhas avaliações
-              </Link>
               {isAdmin ? (
                 <Link className="btn-outline" to="/admin">
                   Admin

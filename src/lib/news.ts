@@ -18,19 +18,10 @@ export type NewsArticle = Omit<Tables<'news_articles'>, 'sources'> & {
 
 export type NewsListItem = Pick<
   NewsArticle,
-  | 'id'
-  | 'title'
-  | 'slug'
-  | 'summary'
-  | 'reading_minutes'
-  | 'sources'
-  | 'published_at'
-  | 'created_at'
-  | 'category'
+  'id' | 'title' | 'slug' | 'summary' | 'reading_minutes' | 'sources' | 'published_at' | 'created_at'
 >
 
-const LIST_COLUMNS =
-  'id,title,slug,summary,reading_minutes,sources,published_at,created_at,category'
+const LIST_COLUMNS = 'id,title,slug,summary,reading_minutes,sources,published_at,created_at'
 
 export function asSources(value: Json): NewsSource[] {
   if (!Array.isArray(value)) return []
@@ -72,43 +63,13 @@ export function newsError(error: { message?: string } | null) {
   return new Error('Não foi possível concluir. Tente novamente.')
 }
 
-function mapNewsList(
-  rows:
-    | Pick<
-        Tables<'news_feed'>,
-        | 'id'
-        | 'title'
-        | 'slug'
-        | 'summary'
-        | 'reading_minutes'
-        | 'sources'
-        | 'published_at'
-        | 'created_at'
-        | 'category'
-      >[]
-    | null,
-): NewsListItem[] {
-  return (rows ?? []).map((row) => ({ ...row, sources: asSources(row.sources) }))
-}
-
 export async function loadPublishedNews(): Promise<NewsListItem[]> {
   const { data, error } = await supabase
     .from('news_feed')
     .select(LIST_COLUMNS)
     .order('published_at', { ascending: false })
   if (error) throw newsError(error)
-  return mapNewsList(data)
-}
-
-export async function loadLatestNews(limit = 3): Promise<NewsListItem[]> {
-  const size = Math.min(Math.max(limit, 1), 12)
-  const { data, error } = await supabase
-    .from('news_feed')
-    .select(LIST_COLUMNS)
-    .order('published_at', { ascending: false })
-    .limit(size)
-  if (error) throw newsError(error)
-  return mapNewsList(data)
+  return (data ?? []).map((row) => ({ ...row, sources: asSources(row.sources) }))
 }
 
 export async function loadPublishedArticle(slug: string): Promise<NewsArticle | null> {
@@ -138,20 +99,6 @@ export async function loadAdminNews(): Promise<NewsArticle[]> {
     .order('created_at', { ascending: false })
   if (error) throw newsError(error)
   return (data ?? []).map(mapArticle)
-}
-
-export function formatNewsShort(value: string | null) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  const parts = new Intl.DateTimeFormat('pt-BR', {
-    timeZone: 'America/Sao_Paulo',
-    day: '2-digit',
-    month: 'short',
-  }).formatToParts(date)
-  const day = parts.find((part) => part.type === 'day')?.value ?? ''
-  const month = (parts.find((part) => part.type === 'month')?.value ?? '').replace('.', '')
-  return `${day} ${month}`
 }
 
 export function formatNewsDate(value: string | null) {
