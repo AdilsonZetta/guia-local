@@ -184,6 +184,11 @@ const DevNewsArticlePreview = import.meta.env.DEV
       })),
     )
   : null
+const FixmateApp = lazy(() =>
+  import('@/pages/preview/fixmate/FixmateApp').then((module) => ({
+    default: module.FixmateApp,
+  })),
+)
 const DevAdminNewsPreview = import.meta.env.DEV
   ? lazy(() =>
       import('@/pages/dev/DevAdminNewsPreview').then((module) => ({
@@ -281,6 +286,14 @@ export default function App() {
             <Route path="divulgacao" element={<BusinessPromoPage />} />
             <Route path="configuracoes" element={<BusinessSettingsPage />} />
           </Route>
+          <Route
+            path="/preview/fixmate/*"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <FixmateApp />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
