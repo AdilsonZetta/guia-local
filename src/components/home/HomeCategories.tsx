@@ -1,69 +1,77 @@
-import { useState } from 'react'
+import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { CategoryIcon } from '@/components/CategoryIcon'
-import { HOME_CATEGORY_STEP, homeCategoryWindow } from '@/lib/home-categories'
+import { LoadError } from '@/components/PageContent'
+import { supabase } from '@/lib/supabase'
+import { HOME_CATEGORY_PAGE, appendById, nextPageOffset } from '@/lib/home-feed'
 import type { Tables } from '@/lib/database.types'
+import { HomeSwipe } from './HomeSwipe'
 
-type Category = Pick<
-  Tables<'categories'>,
-  'id' | 'name' | 'slug' | 'icon' | 'show_on_home'
->
+type Category = Pick<Tables<'categories'>, 'id' | 'name' | 'slug' | 'icon' | 'show_on_home'>
 
-export function HomeCategories({ categories }: { categories: Category[] }) {
-  const [extra, setExtra] = useState(0)
-  const [announcement, setAnnouncement] = useState('')
-  const windowed = homeCategoryWindow(categories, extra)
+async function loadCategoryPage(offset: number) {
+  const { data, error, count } = await supabase
+    .from('categories')
+    .select('id,name,slug,icon,show_on_home', { count: 'exact' })
+    .eq('active', true)
+    .order('show_on_home', { ascending: false })
+    .order('sort_order', { ascending: true })
+    .order('name', { ascending: true })
+    .range(offset, offset + HOME_CATEGORY_PAGE - 1)
+  if (error) throw error
+  return { rows: (data ?? []) as Category[], total: count ?? 0 }
+}
 
-  if (windowed.total === 0) return null
+export function HomeCategories() {
+  const categories = useInfiniteQuery({
+    queryKey: ['home-categories'],
+    initialPageParam: 0,
+    staleTime: 10 * 60_000,
+    queryFn: ({ pageParam }) => loadCategoryPage(pageParam),
+    getNextPageParam: (last, _pages, offset) =>
+      nextPageOffset(offset, last.rows.length, HOME_CATEGORY_PAGE, last.total),
+  })
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = categories
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+  const rows = categories.data
+    ? categories.data.pages.reduce<Category[]>(
+        (all, page) => appendById(all, page.rows),
+        [],
+      )
+    : []
 
-  const progress = `${windowed.shown.toLocaleString('pt-BR')} de ${windowed.total.toLocaleString('pt-BR')}`
-
-  function showMore() {
-    const next = Math.min(windowed.total, windowed.shown + HOME_CATEGORY_STEP)
-    setExtra((current) => current + HOME_CATEGORY_STEP)
-    setAnnouncement(
-      `Mostrando ${next.toLocaleString('pt-BR')} de ${windowed.total.toLocaleString('pt-BR')} categorias.`,
+  if (categories.isError) {
+    return (
+      <LoadError
+        message="Não foi possível carregar as categorias. Tente novamente."
+        retry={() => void categories.refetch()}
+      />
     )
   }
-
-  function showLess() {
-    setExtra(0)
-    setAnnouncement(
-      `Mostrando ${windowed.initial.toLocaleString('pt-BR')} de ${windowed.total.toLocaleString('pt-BR')} categorias.`,
-    )
-  }
+  if (rows.length === 0) return null
 
   return (
-    <nav className="home-categories" aria-label="Categorias">
-      <ul id="home-categories" className="home-cat-grid">
-        {windowed.visible.map((category) => (
-          <li key={category.id}>
+    <nav aria-label="Categorias">
+      <HomeSwipe
+        label="Ver mais categorias"
+        canLoadMore={Boolean(hasNextPage)}
+        onNearEnd={loadMore}
+        itemCount={rows.length}
+      >
+        {rows.map((category) => (
+          <li key={category.id} className="home-cat-tile">
             <Link to={`/busca?categoria=${category.slug}`} className="app-cat">
               <span className="app-cat-icon" aria-hidden="true">
-                <CategoryIcon name={category.icon} className="h-6 w-6" />
+                <CategoryIcon name={category.icon} className="h-5 w-5" />
               </span>
               <span>{category.name}</span>
             </Link>
           </li>
         ))}
-      </ul>
-      {windowed.canExpand || windowed.canCollapse ? (
-        <div className="app-cat-more">
-          <button
-            type="button"
-            className="app-more"
-            aria-expanded={windowed.canCollapse}
-            aria-controls="home-categories"
-            onClick={windowed.canExpand ? showMore : showLess}
-          >
-            {windowed.canExpand ? 'Ver mais categorias' : 'Ver menos'}
-          </button>
-          <p className="app-more-count">{progress}</p>
-        </div>
-      ) : null}
-      <p className="sr-only" aria-live="polite">
-        {announcement}
-      </p>
+      </HomeSwipe>
     </nav>
   )
 }

@@ -1,67 +1,62 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
-  HOME_CATEGORY_STEP,
-  homeCategoryWindow,
-  initialHomeCategoryCount,
-  orderHomeCategories,
-} from '../src/lib/home-categories.ts'
+  HOME_CATEGORY_PAGE,
+  appendById,
+  nextPageOffset,
+  railWithPins,
+  splitHomePins,
+} from '../src/lib/home-feed.ts'
 
-const sample = [
-  { name: 'Limpeza', show_on_home: true },
-  { name: 'Alimentação', show_on_home: false },
-  { name: 'Eletricista', show_on_home: true },
-  { name: 'Beleza', show_on_home: false },
-  { name: 'Encanador', show_on_home: true },
-  { name: 'Saúde', show_on_home: false },
-  { name: 'Pets', show_on_home: true },
-  { name: 'Eventos', show_on_home: false },
-  { name: 'Educação', show_on_home: false },
-]
+describe('home category pages', () => {
+  it('asks for another page until the table is exhausted', () => {
+    assert.equal(nextPageOffset(0, HOME_CATEGORY_PAGE, HOME_CATEGORY_PAGE, 17), 8)
+    assert.equal(nextPageOffset(8, 8, HOME_CATEGORY_PAGE, 17), 16)
+    assert.equal(nextPageOffset(16, 1, HOME_CATEGORY_PAGE, 17), null)
+  })
 
-describe('home categories', () => {
-  it('keeps home categories first and preserves each group order', () => {
+  it('appends only categories that are not already in the row', () => {
+    const first = [
+      { id: 'limpeza', name: 'Limpeza' },
+      { id: 'pets', name: 'Pets' },
+    ]
+    const next = [
+      { id: 'pets', name: 'Pets' },
+      { id: 'eventos', name: 'Eventos' },
+    ]
     assert.deepEqual(
-      orderHomeCategories(sample).map((category) => category.name),
-      ['Limpeza', 'Eletricista', 'Encanador', 'Pets', 'Alimentação', 'Beleza', 'Saúde', 'Eventos', 'Educação'],
+      appendById(first, next).map((item) => item.name),
+      ['Limpeza', 'Pets', 'Eventos'],
+    )
+  })
+})
+
+describe('home pins', () => {
+  const rows = [
+    { id: 'ubox', name: 'Ubox', home_pin: 2 },
+    { id: 'other', name: 'Outro', home_pin: null },
+    { id: 'ujump', name: 'Ujump', home_pin: 1 },
+  ]
+
+  it('puts pin 1 on the featured block and later pins on the rail', () => {
+    const split = splitHomePins(rows)
+    assert.equal(split.hero?.id, 'ujump')
+    assert.deepEqual(
+      split.rail.map((item) => item.id),
+      ['ubox'],
     )
   })
 
-  it('starts at the marked home set when more categories exist', () => {
-    assert.equal(initialHomeCategoryCount(sample), 4)
-  })
-
-  it('reveals a few more per step until every category is visible', () => {
-    const first = homeCategoryWindow(sample, 0)
-    assert.equal(first.shown, 4)
-    assert.equal(first.canExpand, true)
-    assert.equal(first.canCollapse, false)
-    assert.deepEqual(
-      first.visible.map((category) => category.name),
-      ['Limpeza', 'Eletricista', 'Encanador', 'Pets'],
+  it('starts the rail with the pins and does not repeat the hero or a pinned card', () => {
+    const split = splitHomePins(rows)
+    const rail = railWithPins(
+      split.rail,
+      [[{ id: 'ubox', name: 'Ubox' }, { id: 'ujump', name: 'Ujump' }, { id: 'cafe', name: 'Café' }]],
+      split.hero?.id,
     )
-
-    const second = homeCategoryWindow(sample, HOME_CATEGORY_STEP)
-    assert.equal(second.shown, 8)
-    assert.equal(second.visible.at(-1)?.name, 'Eventos')
-
-    const third = homeCategoryWindow(sample, HOME_CATEGORY_STEP * 2)
-    assert.equal(third.shown, sample.length)
-    assert.equal(third.canExpand, false)
-    assert.equal(third.canCollapse, true)
-    assert.equal(third.visible.length, sample.length)
-  })
-
-  it('does not offer a shorter first page when every category is already on the home row', () => {
-    const allHome = sample.map((category) => ({ ...category, show_on_home: true }))
-    const windowed = homeCategoryWindow(allHome, 0)
-    assert.equal(windowed.shown, allHome.length)
-    assert.equal(windowed.canExpand, false)
-  })
-
-  it('falls back to a short first page when none are marked for the home row', () => {
-    const none = sample.map((category) => ({ ...category, show_on_home: false }))
-    assert.equal(initialHomeCategoryCount(none), 6)
-    assert.equal(homeCategoryWindow(none, 0).visible[0]?.name, 'Limpeza')
+    assert.deepEqual(
+      rail.map((item) => item.id),
+      ['ubox', 'cafe'],
+    )
   })
 })

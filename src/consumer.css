@@ -253,7 +253,7 @@ button.app-cat {
   position: relative;
   display: block;
   overflow: hidden;
-  min-height: 232px;
+  min-height: 156px;
   border-radius: 24px;
   color: #fffffb;
   text-decoration: none;
@@ -276,11 +276,11 @@ button.app-cat {
   position: relative;
   z-index: 1;
   display: flex;
-  min-height: 232px;
+  min-height: 156px;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 4px;
-  padding: 20px;
+  gap: 2px;
+  padding: 14px 16px;
 }
 .app-hero-copy p,
 .app-hero-kicker {
@@ -292,10 +292,11 @@ button.app-cat {
 .app-hero-copy h2 {
   margin: 0;
   color: #fffffb;
-  font-size: 1.75rem;
+  font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  text-wrap: pretty;
 }
 .app-hero-copy .spot-rating {
   color: #fffffb;
@@ -701,7 +702,7 @@ button.app-cat {
   }
   .app-hero-card,
   .app-hero-copy {
-    min-height: 248px;
+    min-height: 148px;
   }
   .app-promo {
     align-items: flex-start;
@@ -714,10 +715,10 @@ button.app-cat {
   }
   .app-hero-card,
   .app-hero-copy {
-    min-height: 360px;
+    min-height: 180px;
   }
   .app-hero-copy h2 {
-    font-size: 2.25rem;
+    font-size: 1.65rem;
   }
   .app-rail,
   .app-grid {
@@ -870,29 +871,80 @@ button.app-cat {
   .mobile-tab { font-size: 12px; letter-spacing: -0.02em; }
 }
 
-.home-categories {
-  display: grid;
-  gap: 12px;
+.home-swipe {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
-.home-cat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px 8px;
+.home-swipe-row {
+  display: flex;
+  gap: 8px;
   width: 100%;
   max-width: 100%;
   margin: 0;
-  padding: 0;
-  overflow: visible;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
   list-style: none;
+  scrollbar-width: none;
 }
-.home-cat-grid > li {
+.home-swipe-row::-webkit-scrollbar {
+  display: none;
+}
+.home-swipe-sentinel {
+  flex: 0 0 1px;
+  width: 1px;
+}
+.home-cat-tile,
+.home-rail-card {
+  flex: none;
   min-width: 0;
+  scroll-snap-align: start;
 }
-.home-cat-grid .app-cat {
-  width: 100%;
-  max-width: none;
-  flex: initial;
-  scroll-snap-align: none;
+.home-cat-tile {
+  width: 64px;
+}
+.home-cat-tile .app-cat {
+  width: 64px;
+  font-size: 0.6875rem;
+}
+.home-cat-tile .app-cat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.home-rail-card {
+  width: 140px;
+}
+.home-swipe-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  width: 52px;
+  align-items: center;
+  justify-content: flex-end;
+  background: linear-gradient(90deg, rgba(255, 255, 251, 0), #fffffb 58%);
+  pointer-events: none;
+}
+.home-swipe-next {
+  pointer-events: auto;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(35, 41, 42, 0.14);
+  border-radius: 999px;
+  background: #fff;
+  color: #b84308;
+  cursor: pointer;
+}
+.home-swipe-next:focus-visible {
+  outline: 2px solid #b84308;
+  outline-offset: 2px;
 }
 .app-cat-more {
   display: flex;
@@ -938,7 +990,12 @@ button.app-cat {
     border-color: #b84308;
     background: #fff4ec;
   }
-  .home-cat-grid .app-cat:hover .app-cat-icon,
+  .home-cat-tile .app-cat:hover .app-cat-icon {
+    border-color: #b84308;
+  }
+  .home-swipe-next:hover {
+    background: #fff4ec;
+  }
   .app-bairro:hover {
     border-color: #b84308;
   }
@@ -1052,9 +1109,6 @@ button.app-cat {
   border-left-color: #e95f0c;
 }
 @media (min-width: 768px) {
-  .home-cat-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
   .app-actions {
     grid-template-columns: 1fr 1fr;
   }
