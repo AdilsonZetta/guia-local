@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState, LoadError } from '@/components/PageContent'
-import { coverKey } from '@/lib/events'
 import {
+  formatBadge,
   formatDayHeading,
   formatEventTime,
   loadEvent,
@@ -70,9 +70,10 @@ export function EventDetailPage() {
           <Link className="news-back" to="/eventos">
             Eventos
           </Link>
-          <div className={`event-cover event-cover-${coverKey(row.category)} event-cover-detail`}>
-            <span className="event-cover-label">{row.category}</span>
-          </div>
+          <span className="date-badge">
+            <strong>{formatBadge(row.starts_at).day}</strong>
+            <small>{formatBadge(row.starts_at).month.replace('.', '').slice(0, 3).toUpperCase()}</small>
+          </span>
           <p className="news-date">
             {formatDayHeading(row.starts_at)}
             {row.show_time ? ` · ${formatEventTime(row.starts_at)}` : ''}

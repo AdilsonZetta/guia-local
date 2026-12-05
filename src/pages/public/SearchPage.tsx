@@ -1,20 +1,18 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { BUSINESS_PAGE_SIZE, searchBusinesses } from '@/lib/business-search'
 import { useCatalog } from '@/lib/queries'
 import { logSearch } from '@/lib/analytics'
 import { useAuth } from '@/context/AuthProvider'
 import { EmptyState, LoadError } from '@/components/PageContent'
-import { Select, Field } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Input'
 import { NeighborhoodSelect } from '@/components/ui/NeighborhoodSelect'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { CardSkeleton } from '@/components/ui/Skeleton'
 import { BusinessCard } from '@/components/business/BusinessCard'
-import { CategoryIcon } from '@/components/CategoryIcon'
+import { CategoryMark } from '@/components/CategoryMark'
 import { SearchBar } from '@/components/SearchBar'
+import { categoryMark, shortcutIcons } from '@/lib/category-marks'
 import { supabase } from '@/lib/supabase'
 import { useInfiniteSentinel } from '@/hooks/useInfiniteSentinel'
 
@@ -28,9 +26,8 @@ export function SearchPage() {
   const [params, setParams] = useSearchParams()
   const key = params.toString()
   const { user, loading: authLoading } = useAuth()
-  const [draft, setDraft] = useState(key)
   const logged = useRef('')
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [sheet, setSheet] = useState<'filtros' | 'ordem' | null>(null)
   const catalog = useCatalog()
   const city = useQuery({
     queryKey: ['site-city'],
@@ -73,22 +70,8 @@ export function SearchPage() {
       return next
     },
   })
-  useEffect(() => {
-    setDraft(key)
-  }, [key])
-  const values = new URLSearchParams(draft)
-  const change = (name: string, value: string) => {
-    const next = new URLSearchParams(draft)
-    if (value) next.set(name, value)
-    else next.delete(name)
-    setDraft(next.toString())
-  }
-  const category = catalog.data?.categories.find(
-    (item) => item.slug === params.get('categoria'),
-  )
-  const neighborhood = catalog.data?.neighborhoods.find(
-    (item) => item.slug === params.get('bairro'),
-  )
+  const category = catalog.data?.categories.find((item) => item.slug === params.get('categoria'))
+  const neighborhood = catalog.data?.neighborhoods.find((item) => item.slug === params.get('bairro'))
   const rows = results.data?.pages.flatMap((page) => page.rows) ?? []
   const total = results.data?.pages[0]?.total ?? 0
   const cityName = city.data || 'Uberaba'
@@ -116,10 +99,6 @@ export function SearchPage() {
     neighborhood?.id,
     params,
   ])
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    setParams(new URLSearchParams(draft))
-  }
   const applySearch = useCallback(
     (next: { q: string; bairro: string }) => {
       const url = new URLSearchParams(params)
@@ -137,14 +116,18 @@ export function SearchPage() {
       void results.fetchNextPage()
     },
   )
-  function pickCategory(slug: string) {
+  function setParam(name: string, value: string) {
     const next = new URLSearchParams(params)
-    if (slug) next.set('categoria', slug)
-    else next.delete('categoria')
+    if (value) next.set(name, value)
+    else next.delete(name)
     setParams(next)
   }
+  const activeFilters = [params.get('bairro'), params.get('nota'), params.get('casa')].filter(Boolean).length
+  const sort = params.get('ordem') || ''
+  const sortLabel = sort === 'nota' ? 'Melhor avaliados' : sort === 'recentes' ? 'Mais recentes' : 'Relevância'
+
   return (
-    <div className="app-page">
+    <div className="app-page home-screen search-screen">
       <SearchBar
         variant="app"
         live
@@ -152,193 +135,166 @@ export function SearchPage() {
         query={params.get('q') || ''}
         neighborhood={params.get('bairro') || ''}
         onSearch={applySearch}
+        placeholder="Busque empresas e serviços"
       />
-      {(catalog.data?.categories.length ?? 0) > 0 && (
-        <nav aria-label="Categorias">
-          <ul className="app-cats">
-            <li>
-              <button
-                type="button"
-                className={`app-cat${!params.get('categoria') ? ' is-active' : ''}`}
-                onClick={() => pickCategory('')}
-              >
-                <span className="app-cat-icon" aria-hidden="true">
-                  <CategoryIcon name="tag" className="h-6 w-6" />
-                </span>
-                <span>Todas</span>
+      <nav className="search-cats" aria-label="Categorias">
+        <CategoryMark
+          icon={shortcutIcons.todas}
+          label="Todas"
+          active={!params.get('categoria')}
+          onClick={() => setParam('categoria', '')}
+        />
+        {catalog.data?.categories.map((item) => {
+          const mark = categoryMark(item.slug, item.name, item.icon)
+          return (
+            <CategoryMark
+              key={item.id}
+              icon={mark.Icon}
+              label={mark.label}
+              active={params.get('categoria') === item.slug}
+              onClick={() => setParam('categoria', item.slug)}
+            />
+          )
+        })}
+      </nav>
+      <div className="search-tools" role="toolbar" aria-label="Filtros e ordenação">
+        <button
+          type="button"
+          className="search-chip"
+          aria-expanded={sheet === 'filtros'}
+          aria-pressed={activeFilters > 0}
+          onClick={() => setSheet('filtros')}
+        >
+          <SlidersHorizontal aria-hidden="true" size={16} />
+          Filtros{activeFilters ? ` ${activeFilters}` : ''}
+        </button>
+        <button
+          type="button"
+          className="search-chip"
+          aria-expanded={sheet === 'ordem'}
+          aria-pressed={sort !== ''}
+          onClick={() => setSheet('ordem')}
+        >
+          {sortLabel}
+          <ChevronDown aria-hidden="true" size={16} />
+        </button>
+      </div>
+      <div className="search-results">
+        {results.isLoading ? <p className="home-status">Carregando empresas…</p> : null}
+        {results.isError ? (
+          <LoadError
+            message="Não foi possível carregar os dados. Tente novamente."
+            retry={() => void results.refetch()}
+          />
+        ) : null}
+        {results.data ? (
+          <>
+            <h1>
+              {params.get('q') || category?.name || 'Empresas e serviços'} em {cityName}
+            </h1>
+            <p className="search-count">
+              {total.toLocaleString('pt-BR')} {total === 1 ? 'empresa' : 'empresas'}
+            </p>
+            <ul className="city-rows">
+              {rows.map((business) => (
+                <li key={business.id}>
+                  <BusinessCard business={business} city={cityName} presentation="row" />
+                </li>
+              ))}
+            </ul>
+            {!rows.length ? (
+              <EmptyState title="Nenhuma empresa encontrada">
+                Tente outro termo ou amplie os filtros.{' '}
+                <Link to="/indicar">Indicar empresa</Link>
+              </EmptyState>
+            ) : null}
+          </>
+        ) : null}
+        <div ref={sentinel} />
+      </div>
+      {sheet ? (
+        <div className="filter-layer">
+          <button type="button" className="filter-backdrop" aria-label="Fechar" onClick={() => setSheet(null)} />
+          <div className="filter-sheet" role="dialog" aria-labelledby="filtros-titulo">
+            <div className="filter-sheet-head">
+              <h2 id="filtros-titulo">{sheet === 'ordem' ? 'Ordenar' : 'Filtros'}</h2>
+              <button type="button" onClick={() => setSheet(null)}>
+                Fechar
               </button>
-            </li>
-            {catalog.data?.categories.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={`app-cat${params.get('categoria') === item.slug ? ' is-active' : ''}`}
-                  onClick={() => pickCategory(item.slug)}
-                >
-                  <span className="app-cat-icon" aria-hidden="true">
-                    <CategoryIcon name={item.icon} className="h-6 w-6" />
-                  </span>
-                  <span>{item.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      <div className="app-search-layout grid items-start gap-6">
-        <Card className="app-filters p-4 sm:p-5">
-          <button
-            type="button"
-            className="app-filters-toggle md:hidden"
-            aria-expanded={filtersOpen}
-            onClick={() => setFiltersOpen((open) => !open)}
-          >
-            {filtersOpen ? 'Fechar filtros' : 'Filtros'}
-          </button>
-          <h2 className="mb-4 hidden text-xl font-extrabold md:block">Filtros</h2>
-          <form className={`app-filters-body space-y-4 ${filtersOpen ? '' : 'hidden'}`} onSubmit={submit}>
-            <Field label="Categoria">
-              <Select
-                aria-label="Categoria"
-                value={values.get('categoria') ?? ''}
-                onChange={(event) => change('categoria', event.target.value)}
-              >
-                <option value="">Todas as categorias</option>
-                {catalog.data?.categories.map((item) => (
-                  <option key={item.id} value={item.slug}>
-                    {item.name}
-                  </option>
+            </div>
+            {sheet === 'ordem' ? (
+              <div className="sort-options">
+                {[
+                  ['', 'Relevância'],
+                  ['nota', 'Melhor avaliados'],
+                  ['recentes', 'Mais recentes'],
+                ].map(([value, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="search-chip"
+                    aria-pressed={sort === value}
+                    onClick={() => {
+                      setParam('ordem', value)
+                      setSheet(null)
+                    }}
+                  >
+                    {label}
+                  </button>
                 ))}
-              </Select>
-            </Field>
-            <Field label="Bairro atendido">
+              </div>
+            ) : null}
+            {sheet === 'filtros' ? (
+              <>
+            <label className="filter-field">
+              Bairro
               <NeighborhoodSelect
-                ariaLabel="Bairro atendido"
+                ariaLabel="Bairro"
                 neighborhoods={catalog.data?.neighborhoods || []}
-                value={values.get('bairro') ?? ''}
-                onChange={(slug) => change('bairro', slug)}
+                value={params.get('bairro') || ''}
+                onChange={(slug) => setParam('bairro', slug)}
               />
-            </Field>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={values.get('casa') === '1'}
-                onChange={(event) => change('casa', event.target.checked ? '1' : '')}
-              />{' '}
-              Atende em domicílio
             </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={values.get('pedidos') === '1'}
-                onChange={(event) => change('pedidos', event.target.checked ? '1' : '')}
-              />{' '}
-              Recebendo pedidos
-            </label>
-            <Field label="Avaliações">
+            <label className="filter-field">
+              Avaliação mínima
               <Select
-                aria-label="Avaliações"
-                value={values.get('nota') ?? ''}
-                onChange={(event) => change('nota', event.target.value)}
+                aria-label="Avaliação mínima"
+                value={params.get('nota') || ''}
+                onChange={(event) => setParam('nota', event.target.value)}
               >
                 <option value="">Todas as notas</option>
-                {[3, 4, 5].map((note) => (
-                  <option key={note} value={note}>
-                    {note} estrelas
-                  </option>
-                ))}
+                <option value="3">3 ou mais</option>
+                <option value="4">4 ou mais</option>
+                <option value="5">5</option>
               </Select>
-            </Field>
-            <Button type="submit" className="w-full">
-              Aplicar filtros
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full"
+            </label>
+            <label className="filter-check">
+              <input
+                type="checkbox"
+                checked={params.get('casa') === '1'}
+                onChange={(event) => setParam('casa', event.target.checked ? '1' : '')}
+              />
+              Atende em domicílio
+            </label>
+            <button
               type="button"
+              className="home-indicar"
               onClick={() => {
-                setDraft('')
-                setParams({})
+                const next = new URLSearchParams(params)
+                next.delete('bairro')
+                next.delete('nota')
+                next.delete('casa')
+                setParams(next)
+                setSheet(null)
               }}
             >
               Limpar filtros
-            </Button>
-            <Link to="/indicar" className="mt-2 block rounded-xl bg-brand-soft p-4">
-              <strong>Não encontrou?</strong>
-              <span className="block text-muted">Indique uma empresa</span>
-            </Link>
-          </form>
-        </Card>
-        <div className="space-y-4">
-          {results.isLoading ? (
-            <CardSkeleton count={4} />
-          ) : results.isError ? (
-            <LoadError
-              message="Não foi possível carregar os dados. Tente novamente."
-              retry={() => void results.refetch()}
-            />
-          ) : (
-            <>
-              <div className="app-results-head flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h1 className="break-words">
-                    {params.get('q') || category?.name || 'Empresas e serviços'} em {cityName}
-                  </h1>
-                  <p>
-                    {total.toLocaleString('pt-BR')} {total === 1 ? 'opção' : 'opções'}
-                  </p>
-                </div>
-                <label className="flex w-full min-w-0 items-center gap-2 text-sm text-muted sm:w-auto sm:shrink-0 sm:gap-3">
-                  Ordenar por:
-                  <Select
-                    aria-label="Ordenar por"
-                    value={params.get('ordem') || ''}
-                    onChange={(event) => {
-                      const next = new URLSearchParams(params)
-                      if (event.target.value) next.set('ordem', event.target.value)
-                      else next.delete('ordem')
-                      setParams(next)
-                    }}
-                  >
-                    <option value="">Relevância</option>
-                    <option value="nota">Melhor avaliados</option>
-                    <option value="recentes">Mais recentes</option>
-                  </Select>
-                </label>
-              </div>
-              <ul className={`app-grid ${results.isFetching && !results.isFetchingNextPage ? 'opacity-70' : ''}`}>
-                {rows.map((business) => (
-                  <li key={business.id}>
-                    <BusinessCard
-                      business={business}
-                      city={cityName}
-                      presentation="tile"
-                    />
-                  </li>
-                ))}
-              </ul>
-              {!rows.length && (
-                <EmptyState title="Nenhuma empresa encontrada">
-                  Tente outro termo ou amplie os filtros para descobrir mais opções.{' '}
-                  <Link to="/indicar" className="block text-brand underline">
-                    Indicar empresa
-                  </Link>
-                </EmptyState>
-              )}
-              {results.hasNextPage && (
-                <Button
-                  variant="outline"
-                  disabled={results.isFetchingNextPage}
-                  onClick={() => void results.fetchNextPage()}
-                >
-                  {results.isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
-                </Button>
-              )}
-              <div ref={sentinel} />
-            </>
-          )}
+            </button>
+              </>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   )
 }

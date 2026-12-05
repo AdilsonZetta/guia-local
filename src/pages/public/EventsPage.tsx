@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { EventCard } from '@/components/events/EventCard'
+import { EventRow } from '@/components/events/EventRow'
 import { EmptyState, LoadError } from '@/components/PageContent'
 import {
   activeFilters,
@@ -98,11 +98,13 @@ function EventGroups({
       {groups.map((group) => (
         <div key={group.key}>
           <h3>{group.label}</h3>
-          <div className="event-list">
+          <ul className="city-rows">
             {group.events.map((event) => (
-              <EventCard key={event.id} event={event} />
+              <li key={event.id}>
+                <EventRow event={event} />
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       ))}
     </section>

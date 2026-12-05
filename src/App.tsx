@@ -216,6 +216,7 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/busca" element={<SearchPage />} />
+            <Route path="/buscar" element={<SearchPage />} />
             <Route path="/empresa/:slug" element={<BusinessProfilePage />} />
             <Route path="/empresa/:slug/avaliar" element={<WriteReviewPage />} />
             <Route path="/empresa/:slug/avaliar/enviada" element={<ReviewSuccessPage />} />

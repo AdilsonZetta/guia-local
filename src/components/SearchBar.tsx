@@ -12,6 +12,7 @@ export function SearchBar({
   live = false,
   onSearch,
   variant = 'full',
+  placeholder = 'Encanador, padaria, pet shop…',
 }: {
   neighborhoods: Pick<Tables<'neighborhoods'>, 'id' | 'name' | 'slug'>[]
   query?: string
@@ -19,6 +20,7 @@ export function SearchBar({
   live?: boolean
   onSearch?: (next: { q: string; bairro: string }) => void
   variant?: 'full' | 'app'
+  placeholder?: string
 }) {
   const [q, setQ] = useState(query)
   const [bairro, setBairro] = useState(neighborhood)
@@ -66,8 +68,8 @@ export function SearchBar({
           <Search aria-hidden="true" size={20} />
           <input
             name="q"
-            aria-label="O que você procura?"
-            placeholder="Encanador, padaria, pet shop…"
+            aria-label={placeholder}
+            placeholder={placeholder}
             enterKeyHint="search"
             autoComplete="off"
             value={q}
@@ -92,8 +94,8 @@ export function SearchBar({
       <label className="search-field">
         <Search aria-hidden="true" className="shrink-0" size={24} />
         <input
-          aria-label="Qual serviço você procura?"
-          placeholder="Encanador, padaria, pet shop…"
+          aria-label={placeholder}
+          placeholder={placeholder}
           enterKeyHint="search"
           value={q}
           onChange={(event) => setQ(event.target.value)}
