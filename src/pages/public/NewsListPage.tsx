@@ -20,8 +20,8 @@ export function NewsListPage() {
   return (
     <div className="app-page news-page">
       <header className="news-intro">
-        <h1>Notícia</h1>
-        <p>O que está acontecendo em Uberaba, depois da revisão da redação.</p>
+        <h1>Notícias</h1>
+        <p>O que está acontecendo em Uberaba, em textos curtos para ler em menos de um minuto.</p>
       </header>
       {news.isPending ? <p className="news-status">Carregando notícias…</p> : null}
       {news.isError ? (
@@ -41,11 +41,15 @@ export function NewsListPage() {
             const when = formatNewsDate(article.published_at || article.created_at)
             return (
               <Link key={article.id} to={`/noticia/${article.slug}`} className="news-item">
-                {when ? <p className="news-date">{when}</p> : null}
+                <p className="news-item-kicker">
+                  {article.category ? <span className="news-chip">{article.category}</span> : null}
+                  {when ? <span className="news-date">{when}</span> : null}
+                </p>
                 <h2>{article.title}</h2>
                 <p className="news-summary">{article.summary}</p>
                 <p className="news-meta">
                   <span>{article.reading_minutes} min de leitura</span>
+                  {article.sources[0] ? <span>Fonte: {article.sources[0].outlet}</span> : null}
                   <span>{sourceCountLabel(article.sources.length)}</span>
                 </p>
               </Link>

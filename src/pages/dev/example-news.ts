@@ -38,5 +38,6 @@ O título, o resumo, o tempo de leitura e a lista de fontes ficam nesta ordem.
   published_at: null,
   published_by: null,
   created_at: '2026-12-03T15:00:00.000Z',
+  category: 'Cidade',
   updated_at: '2026-12-03T15:00:00.000Z',
 }

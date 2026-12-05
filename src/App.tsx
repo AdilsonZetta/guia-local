@@ -152,6 +152,16 @@ const ResidentShell = lazy(() =>
     default: module.ResidentShell,
   })),
 )
+const EventsPage = lazy(() =>
+  import('@/pages/public/EventsPage').then((module) => ({
+    default: module.EventsPage,
+  })),
+)
+const EventDetailPage = lazy(() =>
+  import('@/pages/public/EventDetailPage').then((module) => ({
+    default: module.EventDetailPage,
+  })),
+)
 const NewsListPage = lazy(() =>
   import('@/pages/public/NewsListPage').then((module) => ({
     default: module.NewsListPage,
@@ -205,6 +215,8 @@ export default function App() {
             <Route path="/empresa/:slug/avaliar" element={<WriteReviewPage />} />
             <Route path="/empresa/:slug/avaliar/enviada" element={<ReviewSuccessPage />} />
             <Route path="/indicar" element={<SuggestPage />} />
+            <Route path="/eventos" element={<EventsPage />} />
+            <Route path="/eventos/:slug" element={<EventDetailPage />} />
             <Route path="/noticia" element={<NewsListPage />} />
             {DevNewsArticlePreview ? (
               <Route path="/noticia/exemplo-visual" element={<DevNewsArticlePreview />} />
