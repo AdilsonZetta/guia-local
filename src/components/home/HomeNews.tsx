@@ -14,7 +14,7 @@ export function HomeNews() {
   return (
     <section aria-labelledby="home-news-title">
       <div className="app-section-head">
-        <h2 id="home-news-title">Notícia</h2>
+        <h2 id="home-news-title">Notícias</h2>
         <Link to="/noticia" className="app-section-link">
           Ver tudo
         </Link>
@@ -26,7 +26,10 @@ export function HomeNews() {
           return (
             <li key={article.id}>
               <Link to={`/noticia/${article.slug}`}>
-                {when ? <time dateTime={stamp}>{when}</time> : null}
+                <p className="home-news-kicker">
+                  {article.category ? <span>{article.category}</span> : null}
+                  {when ? <time dateTime={stamp}>{when}</time> : null}
+                </p>
                 <h3>{article.title}</h3>
                 <p>{article.summary}</p>
                 <p className="home-news-meta">

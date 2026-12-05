@@ -277,6 +277,27 @@ export interface Database {
         read_at: string | null
         created_at: string
       }>
+      events: Table<{
+        id: string
+        slug: string
+        title: string
+        summary: string
+        description: string
+        starts_at: string
+        ends_at: string
+        show_time: boolean
+        venue_name: string
+        address: string | null
+        maps_query: string
+        price_label: string | null
+        is_free: boolean
+        category: string
+        tags: string[]
+        source_name: string
+        source_url: string
+        status: string
+        created_at: string
+      }>
       news_feed: Table<{
         id: string
         title: string
@@ -287,6 +308,7 @@ export interface Database {
         sources: Json
         published_at: string | null
         created_at: string
+        category: string
       }>
       news_articles: Table<{
         id: string
@@ -304,6 +326,7 @@ export interface Database {
         published_by: string | null
         created_at: string
         updated_at: string
+        category: string
       }>
       whatsapp_clicks: Table<{
         id: string

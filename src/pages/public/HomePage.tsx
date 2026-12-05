@@ -11,7 +11,7 @@ import { EmptyState, LoadError } from '@/components/PageContent'
 import { HomeCategories } from '@/components/home/HomeCategories'
 import { HomeNeighborhoods } from '@/components/home/HomeNeighborhoods'
 import { HomeNews } from '@/components/home/HomeNews'
-import { HomeComingSoon } from '@/components/home/HomeComingSoon'
+import { HomeEvents } from '@/components/home/HomeEvents'
 import { HomeRail } from '@/components/home/HomeRail'
 
 export function HomePage() {
@@ -80,7 +80,7 @@ export function HomePage() {
       <HomeRail city={city} />
       <HomeNeighborhoods />
       <HomeNews />
-      <HomeComingSoon />
+      <HomeEvents />
       <div className="app-actions">
         <Link to="/indicar" className="app-promo">
           <span>

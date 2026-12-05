@@ -18,10 +18,19 @@ export type NewsArticle = Omit<Tables<'news_articles'>, 'sources'> & {
 
 export type NewsListItem = Pick<
   NewsArticle,
-  'id' | 'title' | 'slug' | 'summary' | 'reading_minutes' | 'sources' | 'published_at' | 'created_at'
+  | 'id'
+  | 'title'
+  | 'slug'
+  | 'summary'
+  | 'reading_minutes'
+  | 'sources'
+  | 'published_at'
+  | 'created_at'
+  | 'category'
 >
 
-const LIST_COLUMNS = 'id,title,slug,summary,reading_minutes,sources,published_at,created_at'
+const LIST_COLUMNS =
+  'id,title,slug,summary,reading_minutes,sources,published_at,created_at,category'
 
 export function asSources(value: Json): NewsSource[] {
   if (!Array.isArray(value)) return []
@@ -75,6 +84,7 @@ function mapNewsList(
         | 'sources'
         | 'published_at'
         | 'created_at'
+        | 'category'
       >[]
     | null,
 ): NewsListItem[] {
