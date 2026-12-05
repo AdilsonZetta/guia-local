@@ -257,6 +257,21 @@
   color: #5c6566;
   font-size: 0.8125rem;
 }
+.news-row-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #3e4748;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.news-group { display: grid; gap: 4px; }
+.news-group h2 {
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+}
+.news-page .event-filters { margin-top: -8px; }
 .city-row svg { flex: none; color: #8b9394; }
 
 .date-badge {

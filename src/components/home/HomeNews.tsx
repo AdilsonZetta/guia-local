@@ -1,8 +1,7 @@
-import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { NewsThumb } from '@/components/news/NewsThumb'
-import { formatNewsShort, loadLatestNews } from '@/lib/news'
+import { NewsRow } from '@/components/news/NewsRow'
+import { loadLatestNews } from '@/lib/news'
 
 export function HomeNews() {
   const news = useQuery({
@@ -22,21 +21,11 @@ export function HomeNews() {
         </Link>
       </div>
       <ul className="city-rows">
-        {articles.map((article) => {
-          const stamp = article.published_at || article.created_at
-          return (
-            <li key={article.id}>
-              <Link to={`/noticia/${article.slug}`} className="city-row">
-                <NewsThumb category={article.category} />
-                <span className="city-row-copy">
-                  <strong>{article.title}</strong>
-                  {stamp ? <time dateTime={stamp}>{formatNewsShort(stamp)}</time> : null}
-                </span>
-                <ChevronRight aria-hidden="true" size={18} />
-              </Link>
-            </li>
-          )
-        })}
+        {articles.map((article) => (
+          <li key={article.id}>
+            <NewsRow article={article} showCategory />
+          </li>
+        ))}
       </ul>
     </section>
   )
