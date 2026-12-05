@@ -236,6 +236,7 @@ button.app-cat {
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.03em;
+  text-wrap: pretty;
 }
 .app-section-link {
   flex: none;
@@ -252,7 +253,7 @@ button.app-cat {
   position: relative;
   display: block;
   overflow: hidden;
-  min-height: 232px;
+  min-height: 156px;
   border-radius: 24px;
   color: #fffffb;
   text-decoration: none;
@@ -275,11 +276,11 @@ button.app-cat {
   position: relative;
   z-index: 1;
   display: flex;
-  min-height: 232px;
+  min-height: 156px;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 4px;
-  padding: 20px;
+  gap: 2px;
+  padding: 14px 16px;
 }
 .app-hero-copy p,
 .app-hero-kicker {
@@ -291,10 +292,11 @@ button.app-cat {
 .app-hero-copy h2 {
   margin: 0;
   color: #fffffb;
-  font-size: 1.75rem;
+  font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  text-wrap: pretty;
 }
 .app-hero-copy .spot-rating {
   color: #fffffb;
@@ -700,7 +702,7 @@ button.app-cat {
   }
   .app-hero-card,
   .app-hero-copy {
-    min-height: 248px;
+    min-height: 148px;
   }
   .app-promo {
     align-items: flex-start;
@@ -713,10 +715,10 @@ button.app-cat {
   }
   .app-hero-card,
   .app-hero-copy {
-    min-height: 360px;
+    min-height: 180px;
   }
   .app-hero-copy h2 {
-    font-size: 2.25rem;
+    font-size: 1.65rem;
   }
   .app-rail,
   .app-grid {
@@ -867,4 +869,250 @@ button.app-cat {
 }
 @media (min-width: 768px) {
   .mobile-tab { font-size: 12px; letter-spacing: -0.02em; }
+}
+
+.home-swipe {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+.home-swipe-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  list-style: none;
+  scrollbar-width: none;
+}
+.home-swipe-row::-webkit-scrollbar {
+  display: none;
+}
+.home-swipe-sentinel {
+  flex: 0 0 1px;
+  width: 1px;
+}
+.home-cat-tile,
+.home-rail-card {
+  flex: none;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.home-cat-tile {
+  width: 64px;
+}
+.home-cat-tile .app-cat {
+  width: 64px;
+  font-size: 0.6875rem;
+}
+.home-cat-tile .app-cat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.home-rail-card {
+  width: 140px;
+}
+.home-swipe-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  width: 52px;
+  align-items: center;
+  justify-content: flex-end;
+  background: linear-gradient(90deg, rgba(255, 255, 251, 0), #fffffb 58%);
+  pointer-events: none;
+}
+.home-swipe-next {
+  pointer-events: auto;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(35, 41, 42, 0.14);
+  border-radius: 999px;
+  background: #fff;
+  color: #b84308;
+  cursor: pointer;
+}
+.home-swipe-next:focus-visible {
+  outline: 2px solid #b84308;
+  outline-offset: 2px;
+}
+.app-cat-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.app-more {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid rgba(35, 41, 42, 0.16);
+  border-radius: 999px;
+  background: #fff;
+  color: #b84308;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.app-more,
+.app-bairro,
+.app-soon,
+.app-promo {
+  scroll-margin-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+.app-more-count {
+  margin: 0;
+  color: #4e5a5b;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.app-more:focus-visible,
+.app-bairro:focus-visible,
+.home-news a:focus-visible {
+  outline: 2px solid #b84308;
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-more:hover {
+    border-color: #b84308;
+    background: #fff4ec;
+  }
+  .home-cat-tile .app-cat:hover .app-cat-icon {
+    border-color: #b84308;
+  }
+  .home-swipe-next:hover {
+    background: #fff4ec;
+  }
+  .app-bairro:hover {
+    border-color: #b84308;
+  }
+}
+.app-section-note {
+  margin: -4px 0 12px;
+  max-width: 62ch;
+  color: rgba(35, 41, 42, 0.72);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.app-bairros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-bairro {
+  display: flex;
+  min-height: 44px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid rgba(35, 41, 42, 0.1);
+  border-radius: 16px;
+  background: #fff;
+  color: #23292a;
+  text-decoration: none;
+}
+.app-bairro-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+.app-bairro-count {
+  color: #4e5a5b;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-news {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-news a {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(35, 41, 42, 0.1);
+  color: inherit;
+  text-decoration: none;
+}
+.home-news h3 {
+  margin: 0;
+  color: #23292a;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+.home-news p,
+.home-news time {
+  margin: 0;
+  color: rgba(35, 41, 42, 0.72);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.home-news time {
+  color: #b84308;
+  font-weight: 600;
+}
+.home-news-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.app-soon {
+  padding: 18px 20px 20px;
+  border: 1px dashed rgba(35, 41, 42, 0.22);
+  border-radius: 20px;
+  background: #fff;
+}
+.app-soon .app-section-head {
+  margin-bottom: 6px;
+}
+.app-soon p {
+  margin: 0;
+  max-width: 62ch;
+  color: rgba(35, 41, 42, 0.78);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.app-actions {
+  display: grid;
+  gap: 12px;
+}
+.app-promo-owner {
+  border-left-color: #e95f0c;
+}
+@media (min-width: 768px) {
+  .app-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .app-bairros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

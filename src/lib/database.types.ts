@@ -80,6 +80,7 @@ export interface Database {
         receiving_orders: boolean
         receiving_orders_until: string | null
         featured: boolean
+        home_pin: number | null
         created_at: string
         updated_at: string
         approved_at: string | null
