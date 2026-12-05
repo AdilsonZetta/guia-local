@@ -1,9 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import {
-  businessCountLabel,
-  loadNeighborhoodShortcuts,
-} from '@/lib/neighborhood-shortcuts'
+import { loadNeighborhoodShortcuts } from '@/lib/neighborhood-shortcuts'
 
 export function HomeNeighborhoods() {
   const neighborhoods = useQuery({
@@ -16,23 +13,14 @@ export function HomeNeighborhoods() {
 
   return (
     <section className="home-bairros" aria-labelledby="home-bairros-title">
-      <div className="app-section-head">
-        <h2 id="home-bairros-title">Bairros</h2>
-        <Link to="/busca" className="app-section-link">
-          Ver tudo
-        </Link>
-      </div>
-      <p className="app-section-note">Os bairros com mais negócios cadastrados.</p>
-      <ul className="app-bairros">
+      <h2 id="home-bairros-title">Busque por bairro</h2>
+      <div className="bairro-pills">
         {rows.map((neighborhood) => (
-          <li key={neighborhood.id}>
-            <Link to={`/busca?bairro=${neighborhood.slug}`} className="app-bairro">
-              <span className="app-bairro-name">{neighborhood.name}</span>
-              <span className="app-bairro-count">{businessCountLabel(neighborhood.count)}</span>
-            </Link>
-          </li>
+          <Link key={neighborhood.id} to={`/busca?bairro=${neighborhood.slug}`} className="bairro-pill">
+            {neighborhood.name}
+          </Link>
         ))}
-      </ul>
+      </div>
     </section>
   )
 }

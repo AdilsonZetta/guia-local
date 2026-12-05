@@ -140,6 +140,20 @@ export async function loadAdminNews(): Promise<NewsArticle[]> {
   return (data ?? []).map(mapArticle)
 }
 
+export function formatNewsShort(value: string | null) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const parts = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    day: '2-digit',
+    month: 'short',
+  }).formatToParts(date)
+  const day = parts.find((part) => part.type === 'day')?.value ?? ''
+  const month = (parts.find((part) => part.type === 'month')?.value ?? '').replace('.', '')
+  return `${day} ${month}`
+}
+
 export function formatNewsDate(value: string | null) {
   if (!value) return ''
   const date = new Date(value)

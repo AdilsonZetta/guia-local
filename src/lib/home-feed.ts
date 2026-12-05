@@ -35,3 +35,21 @@ export function splitHomePins<T extends { id: string; home_pin: number | null }>
 export function railWithPins<T extends { id: string }>(pins: T[], pages: T[][], heroId?: string | null) {
   return appendById(pins, pages.flat()).filter((item) => item.id !== heroId)
 }
+
+/**
+ * List order from `home_pin`: the rail pins (2, 3, …) first, then pin 1,
+ * then the other businesses. That is the order the home already used,
+ * with the former hero kept in the same list.
+ */
+export function cityBusinessOrder<T extends { id: string; home_pin: number | null }>(
+  pins: T[],
+  others: T[],
+) {
+  const pinned = pins.filter((item) => item.home_pin != null)
+  const rail = pinned
+    .filter((item) => (item.home_pin ?? 0) > 1)
+    .slice()
+    .sort((a, b) => (a.home_pin ?? 0) - (b.home_pin ?? 0))
+  const lead = pinned.filter((item) => item.home_pin === 1)
+  return appendById([...rail, ...lead], others)
+}

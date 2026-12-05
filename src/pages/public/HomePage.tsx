@@ -1,102 +1,44 @@
+import { Plus, Store } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { loadHomeSnapshot } from '@/lib/business-search'
-import { splitHomePins } from '@/lib/home-feed'
-import { loadHomePins } from '@/lib/home-pins'
-import { useCatalog } from '@/lib/queries'
-import { supabase } from '@/lib/supabase'
 import { SearchBar } from '@/components/SearchBar'
-import { HomeFeatured } from '@/components/home/HomeFeatured'
-import { EmptyState, LoadError } from '@/components/PageContent'
-import { HomeCategories } from '@/components/home/HomeCategories'
+import { HomeShortcuts } from '@/components/home/HomeShortcuts'
+import { HomeIntent } from '@/components/home/HomeIntent'
+import { HomeBusinessList } from '@/components/home/HomeBusinessList'
 import { HomeNeighborhoods } from '@/components/home/HomeNeighborhoods'
-import { HomeNews } from '@/components/home/HomeNews'
 import { HomeEvents } from '@/components/home/HomeEvents'
-import { HomeRail } from '@/components/home/HomeRail'
+import { HomeNews } from '@/components/home/HomeNews'
+import { useCatalog } from '@/lib/queries'
 
 export function HomePage() {
   const catalog = useCatalog()
-  const settings = useQuery({
-    queryKey: ['site-city'],
-    staleTime: 10 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('site_settings')
-        .select('city_name')
-        .eq('id', 1)
-        .maybeSingle()
-      if (error) throw error
-      return data?.city_name || 'Uberaba'
-    },
-  })
-  const home = useQuery({
-    queryKey: ['home-snapshot'],
-    queryFn: loadHomeSnapshot,
-    staleTime: 2 * 60_000,
-  })
-  const pins = useQuery({
-    queryKey: ['home-pins'],
-    queryFn: loadHomePins,
-    staleTime: 2 * 60_000,
-  })
-  const city = settings.data || 'Uberaba'
-  const featured = splitHomePins(pins.data ?? []).hero
-  const businessCount = home.data?.business_count ?? 0
 
   return (
-    <div className="app-page">
-      <SearchBar variant="app" neighborhoods={catalog.data?.neighborhoods || []} />
-      {home.data ? (
-        <p className="app-count">
-          {businessCount.toLocaleString('pt-BR')}{' '}
-          {businessCount === 1 ? 'negócio' : 'negócios'} em {city}
-        </p>
-      ) : null}
-      <HomeCategories />
-      {pins.isError ? (
-        <LoadError
-          message="Não foi possível carregar o destaque. Tente novamente."
-          retry={() => void pins.refetch()}
-        />
-      ) : null}
-      {home.isError ? (
-        <LoadError
-          message="Não foi possível carregar os dados. Tente novamente."
-          retry={() => void home.refetch()}
-        />
-      ) : featured ? (
-        <HomeFeatured business={featured} />
-      ) : pins.isLoading || home.isLoading ? (
-        <div className="app-hero-fallback" aria-hidden="true">
-          <h2>Negócios de {city}</h2>
-        </div>
-      ) : (
-        <EmptyState title="Novos negócios estão chegando">
-          <Link to="/indicar" className="text-brand">
-            Indique uma empresa da sua região.
-          </Link>
-        </EmptyState>
-      )}
-      <HomeRail city={city} />
+    <div className="app-page home-screen">
+      <SearchBar
+        variant="app"
+        neighborhoods={catalog.data?.neighborhoods || []}
+        placeholder="Busque empresas e serviços"
+      />
+      <HomeShortcuts />
+      <HomeIntent />
+      <HomeBusinessList />
       <HomeNeighborhoods />
-      <HomeNews />
       <HomeEvents />
-      <div className="app-actions">
-        <Link to="/indicar" className="app-promo">
-          <span>
-            <h2>Indicar empresa</h2>
-            <p>Conhece um negócio de {city} que ainda não está aqui?</p>
-          </span>
-          <span className="app-promo-action">Indicar</span>
-        </Link>
-        <Link to="/entrar?tipo=empresa" className="app-promo app-promo-owner">
-          <span>
-            <h2>Cadastrar negócio</h2>
-            <p>Tem uma empresa em {city}? Envie o cadastro para análise antes de publicar.</p>
-          </span>
-          <span className="app-promo-action">Cadastrar</span>
-        </Link>
-      </div>
+      <HomeNews />
+      <section className="home-cta" aria-label="Cadastrar um negócio">
+        <Store aria-hidden="true" size={32} strokeWidth={1.6} />
+        <div>
+          <h2>Seu negócio no UIXI</h2>
+          <p>Cadastre sua empresa ou serviço</p>
+          <Link to="/entrar?tipo=empresa" className="home-cta-btn">
+            Cadastrar meu negócio
+          </Link>
+        </div>
+      </section>
+      <Link to="/indicar" className="home-indicar">
+        <Plus aria-hidden="true" size={18} />
+        Indicar um negócio
+      </Link>
     </div>
   )
 }

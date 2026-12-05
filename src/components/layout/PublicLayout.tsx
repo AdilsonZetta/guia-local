@@ -1,4 +1,4 @@
-import { CalendarDays, Heart, Home, LogIn, Newspaper, Search, UserRound } from 'lucide-react'
+import { CalendarDays, Heart, Home, LogIn, MapPin, Newspaper, Search, UserRound } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
@@ -84,6 +84,12 @@ export function PublicLayout() {
           <Link to="/" className="public-brandlink" aria-label="Uixi, página inicial">
             <BrandMark priority />
           </Link>
+          <p className="loc-pill">
+            <MapPin aria-hidden="true" size={16} />
+            <span>
+              {city}, {identity.state_code}
+            </span>
+          </p>
         </div>
       </header>
       <main id="conteudo" className="min-w-0 flex-1 pb-4">
@@ -91,12 +97,12 @@ export function PublicLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <footer className="site-container flex flex-wrap justify-between gap-3 py-5 text-xs text-muted">
+      <footer className="site-foot">
         <span>
           © {year} {SITE_NAME} · {city}, {identity.state_code}
         </span>
         {identity.site_description ? <span>{identity.site_description}</span> : null}
-        <span className="flex flex-wrap gap-x-4 gap-y-2">
+        <span className="site-foot-links">
           <Link to="/indicar">Indicar empresa</Link>
           <Link to="/entrar?tipo=empresa">Cadastrar negócio</Link>
         </span>
