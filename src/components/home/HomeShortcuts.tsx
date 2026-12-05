@@ -1,6 +1,7 @@
-import { Briefcase, LayoutGrid, PawPrint, Scissors, Utensils } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CategoryMark } from '@/components/CategoryMark'
+import { categoryMark, shortcutIcons } from '@/lib/category-marks'
 import { useCatalog } from '@/lib/queries'
 
 const SERVICE_SLUGS = [
@@ -37,21 +38,24 @@ export function HomeShortcuts() {
           aria-controls="atalho-servicos"
           onClick={() => toggle('servicos')}
         >
-          <Briefcase aria-hidden="true" size={24} strokeWidth={1.75} />
+          <shortcutIcons.servicos aria-hidden="true" size={24} strokeWidth={1.75} />
           <span>Serviços</span>
         </button>
-        <Link to="/busca?categoria=alimentacao" className="home-shortcut">
-          <Utensils aria-hidden="true" size={24} strokeWidth={1.75} />
-          <span>Comer</span>
-        </Link>
-        <Link to="/busca?categoria=beleza-e-estetica" className="home-shortcut">
-          <Scissors aria-hidden="true" size={24} strokeWidth={1.75} />
-          <span>Beleza</span>
-        </Link>
-        <Link to="/busca?categoria=pet" className="home-shortcut">
-          <PawPrint aria-hidden="true" size={24} strokeWidth={1.75} />
-          <span>Pets</span>
-        </Link>
+        <CategoryMark
+          icon={categoryMark('alimentacao').Icon}
+          label={categoryMark('alimentacao', 'Comer').label}
+          to="/busca?categoria=alimentacao"
+        />
+        <CategoryMark
+          icon={categoryMark('beleza-e-estetica').Icon}
+          label={categoryMark('beleza-e-estetica', 'Beleza').label}
+          to="/busca?categoria=beleza-e-estetica"
+        />
+        <CategoryMark
+          icon={categoryMark('pet').Icon}
+          label={categoryMark('pet', 'Pets').label}
+          to="/busca?categoria=pet"
+        />
         <button
           type="button"
           className="home-shortcut"
@@ -59,7 +63,7 @@ export function HomeShortcuts() {
           aria-controls="atalho-mais"
           onClick={() => toggle('mais')}
         >
-          <LayoutGrid aria-hidden="true" size={24} strokeWidth={1.75} />
+          <shortcutIcons.mais aria-hidden="true" size={24} strokeWidth={1.75} />
           <span>Mais</span>
         </button>
       </nav>

@@ -10,13 +10,14 @@ import { stripAppBase } from '@/lib/app-base'
 import { businessLocation, businessTelHref, businessWhatsappHref, cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthProvider'
 import { supabase } from '@/lib/supabase'
+import { categoryMark } from '@/lib/category-marks'
 import { BrandTile, Rating, ReceivingChip, ratingView } from './BusinessIdentity'
 
 type CardBusiness = Omit<
   PublicBusiness,
   'categories' | 'neighborhoods' | 'business_stats'
 > & {
-  categories?: { name: string; slug?: string | null } | null
+  categories?: { name: string; slug?: string | null; icon?: string | null } | null
   neighborhoods?: { name: string } | null
   business_stats?: { avg_rating?: number | null; review_count?: number | null } | null
 }
@@ -60,7 +61,7 @@ export function BusinessCard({
   source?: string
   city?: string
   wide?: boolean
-  presentation?: 'directory' | 'rail' | 'tile'
+  presentation?: 'directory' | 'rail' | 'tile' | 'row'
 }) {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
@@ -134,6 +135,49 @@ export function BusinessCard({
       source: new URLSearchParams(window.location.search).get('src') || source,
       userId: user?.id,
     })
+  }
+  if (presentation === 'row') {
+    const mark = categoryMark(
+      business.categories?.slug,
+      business.categories?.name || 'Negócio',
+      business.categories?.icon,
+    )
+    const score =
+      viewed.rating && viewed.rating > 0
+        ? viewed.rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+        : ''
+    return (
+      <article className="search-result">
+        <Link to={href} className="search-result-main">
+          {business.cover_url || business.logo_url ? (
+            <img src={business.cover_url || business.logo_url || ''} alt="" />
+          ) : (
+            <span className="search-placeholder" aria-hidden="true">
+              <mark.Icon size={22} strokeWidth={1.75} />
+            </span>
+          )}
+          <span className="city-row-copy">
+            <strong>{business.name}</strong>
+            <span>{business.categories?.name || 'Negócio'}</span>
+            <span className="search-meta">
+              {score ? <span className="search-score">{score}</span> : <span className="search-none">Sem nota</span>}
+              {business.neighborhoods?.name ? <span>{business.neighborhoods.name}</span> : null}
+            </span>
+          </span>
+        </Link>
+        <FavoriteButton
+          saved={saved}
+          busy={favoriteBusy}
+          onToggle={() => void toggle()}
+          className="search-save"
+        />
+        {error ? (
+          <p role="alert" className="search-error">
+            {error}
+          </p>
+        ) : null}
+      </article>
+    )
   }
   if (presentation !== 'directory') {
     const media = (
