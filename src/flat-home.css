@@ -105,13 +105,39 @@
   outline: 2px solid #b84308;
   outline-offset: 3px;
 }
-.category-board {
+.shortcut-menu .category-board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 8px;
   margin: 0;
-  padding: 0;
+  padding: 4px 0 0;
   list-style: none;
+}
+.category-board .home-shortcut {
+  display: flex;
+  width: 100%;
+  min-height: 72px;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 0 2px;
+  border-radius: 0;
+  background: transparent;
+  color: #23292a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.category-board .home-shortcut span {
+  display: block;
+  width: 100%;
+  min-height: 2.4em;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
 }
 .subcat-row {
   display: flex;
@@ -161,11 +187,19 @@
 }
 .search-cats::-webkit-scrollbar { display: none; }
 .search-cats .home-shortcut {
-  flex: 0 0 auto;
-  width: auto;
-  padding: 0 8px;
+  flex: 0 0 92px;
+  width: 92px;
+  padding: 0 4px;
 }
-.search-cats .home-shortcut span { white-space: nowrap; }
+.search-cats .home-shortcut span {
+  display: block;
+  width: 100%;
+  min-height: 2.4em;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+}
 .search-tools {
   display: flex;
   flex-wrap: nowrap;
@@ -333,7 +367,8 @@ body[data-overlay='sheet'] .mobile-bottom-nav {
   outline-offset: 3px;
 }
 .shortcut-menu {
-  margin-top: 8px;
+  margin-top: 14px;
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }
 .shortcut-menu p {
   margin: 0 0 8px;
@@ -672,18 +707,14 @@ body[data-overlay='sheet'] .mobile-bottom-nav {
   }
   .home-shortcuts { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .see-all-cats { width: fit-content; padding: 0 18px; }
-  .category-board { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .shortcut-menu .home-shortcut {
-    display: flex;
-    min-height: 0;
-    flex-direction: column;
-    justify-content: flex-start;
-    padding: 8px 4px;
-    border-radius: 0;
-    background: transparent;
-    font-size: 12px;
-    text-align: center;
+  .shortcut-menu { padding-bottom: 0; }
+  .shortcut-menu .category-board { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .search-cats {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    overflow: visible;
   }
+  .search-cats .home-shortcut { width: auto; flex: none; }
   .home-intent {
     grid-template-columns: 1.25fr 1fr 1fr;
     align-items: stretch;
