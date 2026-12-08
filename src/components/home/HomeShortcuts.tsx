@@ -1,120 +1,88 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { CategoryMark } from '@/components/CategoryMark'
 import { categoryMark, shortcutIcons } from '@/lib/category-marks'
-import { useCatalog } from '@/lib/queries'
+import { featuredCategories, TAXONOMY, type TaxonomyCategory } from '@/lib/taxonomy'
+import { useTaxonomyIndex } from '@/lib/taxonomy-index'
 
-const SERVICE_SLUGS = [
-  'limpeza',
-  'eletricista',
-  'encanador',
-  'ar-condicionado',
-  'casa-e-reforma',
-  'servicos-domesticos',
-  'servicos-automotivos',
-  'servicos-profissionais',
-]
+function visibleCategories(counts: { count(slug: string): number } | undefined) {
+  const featured = new Set(featuredCategories().map((item) => item.slug))
+  const rest = TAXONOMY.filter((category) => {
+    if (featured.has(category.slug)) return false
+    if (!counts) return false
+    return counts.count(category.slug) > 0
+  })
+  return [...featuredCategories(), ...rest]
+}
 
 export function HomeShortcuts() {
-  const catalog = useCatalog()
-  const categories = catalog.data?.categories ?? []
-  const services = SERVICE_SLUGS.flatMap((slug) => {
-    const match = categories.find((item) => item.slug === slug)
-    return match ? [match] : []
-  })
-  const [open, setOpen] = useState<'servicos' | 'mais' | null>(null)
-
-  function toggle(panel: 'servicos' | 'mais') {
-    setOpen((current) => (current === panel ? null : panel))
-  }
+  const index = useTaxonomyIndex()
+  const [open, setOpen] = useState(false)
+  const featured = featuredCategories()
+  const all = visibleCategories(index.data)
 
   return (
     <div className="home-shortcuts-wrap">
-      <nav className="home-shortcuts" aria-label="Atalhos de categoria">
-        <button
-          type="button"
-          className="home-shortcut"
-          aria-expanded={open === 'servicos'}
-          aria-controls="atalho-servicos"
-          onClick={() => toggle('servicos')}
-        >
-          <shortcutIcons.servicos aria-hidden="true" size={24} strokeWidth={1.75} />
-          <span>Serviços</span>
-        </button>
-        <CategoryMark
-          icon={categoryMark('alimentacao').Icon}
-          label={categoryMark('alimentacao', 'Comer').label}
-          to="/busca?categoria=alimentacao"
-        />
-        <CategoryMark
-          icon={categoryMark('beleza-e-estetica').Icon}
-          label={categoryMark('beleza-e-estetica', 'Beleza').label}
-          to="/busca?categoria=beleza-e-estetica"
-        />
-        <CategoryMark
-          icon={categoryMark('pet').Icon}
-          label={categoryMark('pet', 'Pets').label}
-          to="/busca?categoria=pet"
-        />
-        <button
-          type="button"
-          className="home-shortcut"
-          aria-expanded={open === 'mais'}
-          aria-controls="atalho-mais"
-          onClick={() => toggle('mais')}
-        >
-          <shortcutIcons.mais aria-hidden="true" size={24} strokeWidth={1.75} />
-          <span>Mais</span>
-        </button>
+      <nav className="home-shortcuts" aria-label="Categorias em destaque">
+        {featured.map((category) => {
+          const mark = categoryMark(category.slug, category.name)
+          return (
+            <CategoryMark
+              key={category.slug}
+              icon={mark.Icon}
+              label={mark.label}
+              to={`/buscar?categoria=${category.slug}`}
+            />
+          )
+        })}
       </nav>
-      {open === 'servicos' ? (
-        <CategoryMenu
-          id="atalho-servicos"
-          label="Serviços"
-          items={services}
-          pending={catalog.isPending}
-          failed={catalog.isError}
-        />
-      ) : null}
-      {open === 'mais' ? (
-        <CategoryMenu
-          id="atalho-mais"
-          label="Todas as categorias"
-          items={categories}
-          pending={catalog.isPending}
-          failed={catalog.isError}
+      <button
+        type="button"
+        className="see-all-cats"
+        aria-expanded={open}
+        aria-controls="todas-categorias"
+        onClick={() => setOpen((current) => !current)}
+      >
+        <shortcutIcons.todas aria-hidden="true" size={18} strokeWidth={1.75} />
+        Ver todas as categorias
+      </button>
+      {open ? (
+        <CategoryBoard
+          items={all}
+          pending={index.isPending}
+          failed={index.isError}
         />
       ) : null}
     </div>
   )
 }
 
-function CategoryMenu({
-  id,
-  label,
+function CategoryBoard({
   items,
   pending,
   failed,
 }: {
-  id: string
-  label: string
-  items: { id: string; name: string; slug: string }[]
+  items: TaxonomyCategory[]
   pending: boolean
   failed: boolean
 }) {
   return (
-    <div id={id} className="shortcut-menu" role="region" aria-label={label}>
-      {pending ? <p>Carregando categorias…</p> : null}
+    <div id="todas-categorias" className="shortcut-menu" role="region" aria-label="Todas as categorias">
+      {pending ? <p>Carregando categorias com empresas…</p> : null}
       {failed ? <p>Não foi possível carregar as categorias.</p> : null}
-      {items.length > 0 ? (
-        <ul>
-          {items.map((item) => (
-            <li key={item.id}>
-              <Link to={`/busca?categoria=${item.slug}`}>{item.name}</Link>
+      <ul className="category-board">
+        {items.map((category) => {
+          const mark = categoryMark(category.slug, category.name)
+          return (
+            <li key={category.slug}>
+              <CategoryMark
+                icon={mark.Icon}
+                label={mark.label}
+                to={`/buscar?categoria=${category.slug}`}
+              />
             </li>
-          ))}
-        </ul>
-      ) : null}
+          )
+        })}
+      </ul>
     </div>
   )
 }

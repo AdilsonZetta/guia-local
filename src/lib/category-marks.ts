@@ -1,24 +1,36 @@
 import {
   Briefcase,
   Brush,
+  Building2,
   Car,
   Droplets,
+  Dumbbell,
   GraduationCap,
   Hammer,
   HeartPulse,
   Home,
+  Landmark,
+  Laptop,
   LayoutGrid,
   Package,
+  Palmtree,
   PartyPopper,
   PawPrint,
   Scissors,
+  Shield,
+  ShoppingBag,
+  ShoppingBasket,
   Smartphone,
   Snowflake,
   Tag,
+  Tractor,
+  Truck,
   Utensils,
+  Wrench,
   Zap,
   type LucideIcon,
 } from 'lucide-react'
+import { TAXONOMY } from './taxonomy.ts'
 
 /** One icon and one short label per category slug, shared by home and Buscar. */
 const MARKS: Record<string, { icon: LucideIcon; label: string }> = {
@@ -43,7 +55,9 @@ const MARKS: Record<string, { icon: LucideIcon; label: string }> = {
 
 const BY_ICON: Record<string, LucideIcon> = {
   utensils: Utensils,
+  basket: ShoppingBasket,
   sparkles: Scissors,
+  scissors: Scissors,
   'paw-print': PawPrint,
   broom: Brush,
   brush: Brush,
@@ -55,10 +69,25 @@ const BY_ICON: Record<string, LucideIcon> = {
   car: Car,
   'graduation-cap': GraduationCap,
   smartphone: Smartphone,
+  laptop: Laptop,
   'party-popper': PartyPopper,
   home: Home,
   package: Package,
+  bag: ShoppingBag,
+  wrench: Wrench,
+  dumbbell: Dumbbell,
+  palmtree: Palmtree,
+  building: Building2,
+  truck: Truck,
+  landmark: Landmark,
+  tractor: Tractor,
+  shield: Shield,
   tag: Tag,
+}
+
+for (const category of TAXONOMY) {
+  const icon = BY_ICON[category.icon] ?? Tag
+  MARKS[category.slug] = { icon, label: category.name }
 }
 
 export const shortcutIcons = {

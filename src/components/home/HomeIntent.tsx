@@ -8,9 +8,9 @@ export function HomeIntent() {
   return (
     <section className="home-intent" aria-labelledby="home-intent-title">
       <h2 id="home-intent-title">O que você precisa hoje?</h2>
-      <Link to="/busca?categoria=casa-e-reforma" className="intent-card intent-casa">
+      <Link to="/buscar?categoria=servicos-e-reparos" className="intent-card intent-casa">
         <span className="intent-copy">
-          <strong>Serviços para sua casa</strong>
+          <strong>Serviços e comércios pra você</strong>
           <span>Limpeza, reparos e manutenção</span>
         </span>
         <span className="intent-go" aria-hidden="true">
@@ -19,7 +19,7 @@ export function HomeIntent() {
         <img src={casa} alt="" />
       </Link>
       <div className="intent-pair">
-        <Link to="/busca?categoria=alimentacao" className="intent-card intent-comer">
+        <Link to="/buscar?categoria=comer-e-beber" className="intent-card intent-comer">
           <span className="intent-copy">
             <strong>Comer e beber</strong>
           </span>

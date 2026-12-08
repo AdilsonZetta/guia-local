@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { BUSINESS_PAGE_SIZE, searchBusinesses } from '@/lib/business-search'
@@ -13,6 +14,8 @@ import { BusinessCard } from '@/components/business/BusinessCard'
 import { CategoryMark } from '@/components/CategoryMark'
 import { SearchBar } from '@/components/SearchBar'
 import { categoryMark, shortcutIcons } from '@/lib/category-marks'
+import { featuredCategories, LEGACY_CATEGORY_SLUGS, TAXONOMY, taxonomyCategory } from '@/lib/taxonomy'
+import { useTaxonomyIndex } from '@/lib/taxonomy-index'
 import { supabase } from '@/lib/supabase'
 import { useInfiniteSentinel } from '@/hooks/useInfiniteSentinel'
 
@@ -29,6 +32,12 @@ export function SearchPage() {
   const logged = useRef('')
   const [sheet, setSheet] = useState<'filtros' | 'ordem' | null>(null)
   const catalog = useCatalog()
+  const index = useTaxonomyIndex()
+  const rawCategory = params.get('categoria')
+  const resolved =
+    taxonomyCategory(rawCategory) ??
+    taxonomyCategory(rawCategory ? LEGACY_CATEGORY_SLUGS[rawCategory] : null)
+  const subSlug = params.get('subcategoria') || ''
   const city = useQuery({
     queryKey: ['site-city'],
     staleTime: 10 * 60_000,
@@ -44,24 +53,46 @@ export function SearchPage() {
   })
   const listParams = {
     query: params.get('q') || '',
-    category: params.get('categoria'),
+    category: resolved ? resolved.slug : rawCategory,
+    subcategory: subSlug,
     neighborhood: params.get('bairro'),
     homeService: params.get('casa') === '1',
-    receiving: params.get('pedidos') === '1',
     minRating: Number(params.get('nota')) || 0,
     sort: sortParam(params.get('ordem')),
+    index: index.data?.source ?? '',
   }
   const results = useInfiniteQuery({
     queryKey: ['business-search', listParams],
     initialPageParam: 0,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
-    queryFn: ({ pageParam }) =>
-      searchBusinesses({
-        ...listParams,
+    enabled: !resolved || Boolean(index.data),
+    queryFn: ({ pageParam }) => {
+      if (resolved) {
+        const ids = index.data?.idsFor(resolved.slug, subSlug || null) ?? []
+        if (!ids.length) return { total: 0, rows: [] }
+        return searchBusinesses({
+          query: listParams.query,
+          neighborhood: listParams.neighborhood,
+          homeService: listParams.homeService,
+          minRating: listParams.minRating,
+          sort: listParams.sort,
+          ids,
+          limit: BUSINESS_PAGE_SIZE,
+          offset: pageParam,
+        })
+      }
+      return searchBusinesses({
+        query: listParams.query,
+        category: rawCategory,
+        neighborhood: listParams.neighborhood,
+        homeService: listParams.homeService,
+        minRating: listParams.minRating,
+        sort: listParams.sort,
         limit: BUSINESS_PAGE_SIZE,
         offset: pageParam,
-      }),
+      })
+    },
     getNextPageParam: (last, _pages, lastOffset) => {
       const next = lastOffset + last.rows.length
       if (!last.rows.length || last.rows.length < BUSINESS_PAGE_SIZE || next >= last.total) {
@@ -120,8 +151,31 @@ export function SearchPage() {
     const next = new URLSearchParams(params)
     if (value) next.set(name, value)
     else next.delete(name)
+    if (name === 'categoria') next.delete('subcategoria')
+    next.delete('pedidos')
     setParams(next)
   }
+  useEffect(() => {
+    if (!params.has('pedidos')) return
+    const next = new URLSearchParams(params)
+    next.delete('pedidos')
+    setParams(next, { replace: true })
+  }, [params, setParams])
+  useEffect(() => {
+    if (!sheet) return
+    document.body.dataset.overlay = 'sheet'
+    return () => {
+      delete document.body.dataset.overlay
+    }
+  }, [sheet])
+  const featuredSlugs = new Set(featuredCategories().map((item) => item.slug))
+  const categoryNav = [
+    ...featuredCategories(),
+    ...TAXONOMY.filter((item) => !featuredSlugs.has(item.slug) && (index.data?.count(item.slug) ?? 0) > 0),
+  ]
+  const subcategoryNav = resolved
+    ? resolved.subcategories.filter((item) => (index.data?.count(resolved.slug, item.slug) ?? 0) > 0)
+    : []
   const activeFilters = [params.get('bairro'), params.get('nota'), params.get('casa')].filter(Boolean).length
   const sort = params.get('ordem') || ''
   const sortLabel = sort === 'nota' ? 'Melhor avaliados' : sort === 'recentes' ? 'Mais recentes' : 'Relevância'
@@ -141,22 +195,45 @@ export function SearchPage() {
         <CategoryMark
           icon={shortcutIcons.todas}
           label="Todas"
-          active={!params.get('categoria')}
+          active={!resolved}
           onClick={() => setParam('categoria', '')}
         />
-        {catalog.data?.categories.map((item) => {
-          const mark = categoryMark(item.slug, item.name, item.icon)
+        {categoryNav.map((item) => {
+          const mark = categoryMark(item.slug, item.name)
           return (
             <CategoryMark
-              key={item.id}
+              key={item.slug}
               icon={mark.Icon}
               label={mark.label}
-              active={params.get('categoria') === item.slug}
+              active={resolved?.slug === item.slug}
               onClick={() => setParam('categoria', item.slug)}
             />
           )
         })}
       </nav>
+      {resolved ? (
+        <div className="subcat-row" role="toolbar" aria-label={`Subcategorias de ${resolved.name}`}>
+          <button
+            type="button"
+            className="search-chip"
+            aria-pressed={!subSlug}
+            onClick={() => setParam('subcategoria', '')}
+          >
+            Todas
+          </button>
+          {subcategoryNav.map((item) => (
+            <button
+              key={item.slug}
+              type="button"
+              className="search-chip"
+              aria-pressed={subSlug === item.slug}
+              onClick={() => setParam('subcategoria', subSlug === item.slug ? '' : item.slug)}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="search-tools" role="toolbar" aria-label="Filtros e ordenação">
         <button
           type="button"
@@ -180,7 +257,9 @@ export function SearchPage() {
         </button>
       </div>
       <div className="search-results">
-        {results.isLoading ? <p className="home-status">Carregando empresas…</p> : null}
+        {results.isLoading || (resolved && index.isPending) ? (
+          <p className="home-status">Carregando empresas…</p>
+        ) : null}
         {results.isError ? (
           <LoadError
             message="Não foi possível carregar os dados. Tente novamente."
@@ -190,7 +269,7 @@ export function SearchPage() {
         {results.data ? (
           <>
             <h1>
-              {params.get('q') || category?.name || 'Empresas e serviços'} em {cityName}
+              {params.get('q') || resolved?.name || category?.name || 'Empresas e serviços'} em {cityName}
             </h1>
             <p className="search-count">
               {total.toLocaleString('pt-BR')} {total === 1 ? 'empresa' : 'empresas'}
@@ -202,9 +281,13 @@ export function SearchPage() {
                 </li>
               ))}
             </ul>
-            {!rows.length ? (
+            {!rows.length && !results.isLoading ? (
               <EmptyState title="Nenhuma empresa encontrada">
-                Tente outro termo ou amplie os filtros.{' '}
+                {params.get('casa') === '1'
+                  ? 'Nenhuma empresa está marcada como atendimento em domicílio.'
+                  : resolved && !params.get('q') && !params.get('bairro') && !params.get('nota')
+                    ? `Ainda não há empresas em ${subSlug ? 'esta subcategoria' : resolved.name}.`
+                    : 'Tente outro termo ou amplie os filtros.'}{' '}
                 <Link to="/indicar">Indicar empresa</Link>
               </EmptyState>
             ) : null}
@@ -212,9 +295,13 @@ export function SearchPage() {
         ) : null}
         <div ref={sentinel} />
       </div>
-      {sheet ? (
+      {index.isError ? (
+        <LoadError message="Não foi possível carregar as categorias." retry={() => void index.refetch()} />
+      ) : null}
+      {sheet
+        ? createPortal(
         <div className="filter-layer">
-          <button type="button" className="filter-backdrop" aria-label="Fechar" onClick={() => setSheet(null)} />
+          <button type="button" className="filter-backdrop" aria-label="Fechar filtros" onClick={() => setSheet(null)} />
           <div className="filter-sheet" role="dialog" aria-labelledby="filtros-titulo">
             <div className="filter-sheet-head">
               <h2 id="filtros-titulo">{sheet === 'ordem' ? 'Ordenar' : 'Filtros'}</h2>
@@ -284,6 +371,7 @@ export function SearchPage() {
                 next.delete('bairro')
                 next.delete('nota')
                 next.delete('casa')
+                next.delete('pedidos')
                 setParams(next)
                 setSheet(null)
               }}
@@ -293,7 +381,8 @@ export function SearchPage() {
               </>
             ) : null}
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   )
