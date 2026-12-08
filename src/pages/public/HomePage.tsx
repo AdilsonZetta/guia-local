@@ -23,8 +23,10 @@ export function HomePage() {
       <HomeIntent />
       <HomeBusinessList />
       <HomeNeighborhoods />
-      <HomeEvents />
-      <HomeNews />
+      <div className="home-split">
+        <HomeEvents />
+        <HomeNews />
+      </div>
       <section className="home-cta" aria-label="Cadastrar um negócio">
         <Store aria-hidden="true" size={32} strokeWidth={1.6} />
         <div>
