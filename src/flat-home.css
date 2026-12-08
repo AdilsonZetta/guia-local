@@ -629,3 +629,110 @@ body[data-overlay='sheet'] .mobile-bottom-nav {
   .intent-copy strong { font-size: 1rem; }
   .home-shortcut { font-size: 11px; }
 }
+
+.desktop-nav { display: none; }
+.home-split { display: contents; }
+
+@media (min-width: 1024px) {
+  .public-shell { padding-bottom: 32px; }
+  .mobile-bottom-nav { display: none; }
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .desktop-nav a {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border-radius: 999px;
+    color: #23292a;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .desktop-nav a[aria-current='page'] {
+    background: #fff4ec;
+    color: #b84308;
+  }
+  .desktop-nav a:focus-visible {
+    outline: 2px solid #b84308;
+    outline-offset: 3px;
+  }
+  .public-shell .public-header,
+  .public-shell .home-screen,
+  .public-shell .events-page,
+  .public-shell .news-page,
+  .public-shell .app-profile,
+  .site-foot {
+    width: min(1120px, calc(100% - 64px));
+  }
+  .home-shortcuts { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .see-all-cats { width: fit-content; padding: 0 18px; }
+  .category-board { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .shortcut-menu .home-shortcut {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 8px 4px;
+    border-radius: 0;
+    background: transparent;
+    font-size: 12px;
+    text-align: center;
+  }
+  .home-intent {
+    grid-template-columns: 1.25fr 1fr 1fr;
+    align-items: stretch;
+  }
+  .home-intent h2 { grid-column: 1 / -1; }
+  .intent-pair { display: contents; }
+  .intent-card { min-height: 168px; }
+  .intent-card img {
+    width: 92px;
+    height: 72px;
+    max-width: none;
+    object-fit: contain;
+    right: 16px;
+    bottom: 14px;
+  }
+  .intent-casa img {
+    width: 132px;
+    height: 100px;
+    right: 16px;
+  }
+  .events-page .city-rows { grid-template-columns: 1fr; }
+  .home-screen > section .city-rows,
+  .search-results .city-rows,
+  .events-page .city-rows,
+  .news-page .news-feed {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+  }
+  .home-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 40px;
+  }
+  .bairro-pills { flex-wrap: wrap; overflow: visible; }
+  .search-cats,
+  .subcat-row,
+  .event-filters { flex-wrap: wrap; overflow: visible; }
+  .news-article,
+  .event-detail { max-width: 68ch; }
+  .filter-sheet {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(440px, calc(100% - 48px));
+    max-height: min(80dvh, 640px);
+    transform: translate(-50%, -50%);
+    border-radius: 20px;
+    padding: 20px;
+  }
+}

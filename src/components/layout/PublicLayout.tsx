@@ -84,6 +84,17 @@ export function PublicLayout() {
           <Link to="/" className="public-brandlink" aria-label="Uixi, página inicial">
             <BrandMark priority />
           </Link>
+          <nav className="desktop-nav" aria-label="Navegação principal">
+            {(user ? memberTabs : guestTabs).map((tab) => {
+              const active = tabActive(stripAppBase(location.pathname), tab.to)
+              return (
+                <Link key={tab.to} to={tab.to} aria-current={active ? 'page' : undefined}>
+                  <tab.icon aria-hidden="true" size={18} />
+                  <span>{tab.label}</span>
+                </Link>
+              )
+            })}
+          </nav>
           <p className="loc-pill">
             <MapPin aria-hidden="true" size={16} />
             <span>
@@ -115,7 +126,7 @@ export function PublicLayout() {
         {...(keyboard ? { inert: true } : {})}
       >
         {(user ? memberTabs : guestTabs).map((tab) => {
-          const active = tabActive(location.pathname, tab.to)
+          const active = tabActive(stripAppBase(location.pathname), tab.to)
           return (
             <Link
               key={tab.to}
