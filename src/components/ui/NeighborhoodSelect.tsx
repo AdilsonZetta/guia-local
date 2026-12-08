@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Tables } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 
@@ -34,7 +35,10 @@ export function NeighborhoodSelect({
     valueKey === 'id' ? item.id : item.slug
   const listId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
   const [open, setOpen] = useState(false)
+  const [box, setBox] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null)
   const selected = neighborhoods.find((item) => identity(item) === value)
   const [text, setText] = useState(selected?.name ?? '')
   const [prevSelected, setPrevSelected] = useState(selected?.name ?? '')
@@ -51,10 +55,36 @@ export function NeighborhoodSelect({
         : sorted.filter((item) => fold(item.name).includes(query))
     return matched.slice(0, 40)
   }, [neighborhoods, selected, text])
+  useLayoutEffect(() => {
+    if (!open || !inputRef.current) return
+    const input = inputRef.current
+    function place() {
+      const rect = input.getBoundingClientRect()
+      const below = window.innerHeight - rect.bottom - 12
+      const above = rect.top - 12
+      const openUp = below < 180 && above > below
+      const maxHeight = Math.max(120, Math.min(288, openUp ? above : below))
+      setBox({
+        top: openUp ? Math.max(8, rect.top - maxHeight - 4) : rect.bottom + 4,
+        left: rect.left,
+        width: rect.width,
+        maxHeight,
+      })
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open, text])
   useEffect(() => {
     if (!open) return
     const close = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+      const target = event.target as Node
+      if (rootRef.current?.contains(target) || listRef.current?.contains(target)) return
+      setOpen(false)
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
@@ -77,6 +107,7 @@ export function NeighborhoodSelect({
         aria-autocomplete="list"
         required={required}
         placeholder={placeholder}
+        ref={inputRef}
         value={text}
         className={cn(
           bare
@@ -91,11 +122,21 @@ export function NeighborhoodSelect({
           if (!next.trim()) onChange?.('')
         }}
       />
-      {open && (
+      {open && box
+        ? createPortal(
         <ul
+          ref={listRef}
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-2 max-h-72 w-full overflow-auto rounded-xl border border-line bg-white py-1 shadow-lg"
+          className="max-h-72 overflow-auto rounded-xl border border-line bg-white py-1 shadow-lg"
+          style={{
+            position: 'fixed',
+            zIndex: 90,
+            top: box.top,
+            left: box.left,
+            width: box.width,
+            maxHeight: box.maxHeight,
+          }}
         >
           <li>
             <button
@@ -134,8 +175,9 @@ export function NeighborhoodSelect({
           {!options.length && (
             <li className="px-3 py-2 text-sm text-muted">Nenhum bairro encontrado.</li>
           )}
-        </ul>
-      )}
+        </ul>,
+        document.body,
+      ) : null}
     </div>
   )
 }

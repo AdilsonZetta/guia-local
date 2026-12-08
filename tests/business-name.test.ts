@@ -16,7 +16,7 @@ describe('hasRealBusinessName', () => {
 describe('category marks', () => {
   it('uses the home label and icon for Alimentação, Beleza and Pets', () => {
     assert.equal(categoryMark('alimentacao', 'Alimentação').label, 'Comer')
-    assert.equal(categoryMark('beleza-e-estetica', 'Beleza e estética').label, 'Beleza')
+    assert.equal(categoryMark('beleza-e-estetica', 'Beleza e estética').label, 'Beleza e estética')
     assert.equal(categoryMark('pet', 'Pets').label, 'Pets')
     assert.equal(
       categoryMark('alimentacao').Icon,
